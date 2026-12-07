@@ -13,8 +13,7 @@ final readonly class View
     public function render(string $template, array $data = [], bool $layout = true): string
     {
         $e = static fn(mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        $url = static fn(array $params): string => admin_url('admin-post.php') . '?'
-            . http_build_query(['action' => Admin::ACTION] + $params, '', '&', PHP_QUERY_RFC3986);
+        $url = static fn(array $params): string => Workspace::url(Admin::ACTION, $params);
         $money = static fn(mixed $value): string => preg_replace('/\B(?=(\d{3})+(?!\d))/', ',', Text::round(Text::decimal($value)));
         $assets = $this->assets;
         extract($data, EXTR_SKIP);

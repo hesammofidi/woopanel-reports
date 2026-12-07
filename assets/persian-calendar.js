@@ -133,7 +133,7 @@
             draft = current ?? { ...today };
             visible = { year: draft.year, month: draft.month };
             focusDay = draft.day;
-            timeInput.value = current?.time ?? (input.name === 'to' ? '23:59' : '00:00');
+            if (timeInput) timeInput.value = current?.time ?? (input.name === 'to' ? '23:59' : '00:00');
             panel.hidden = false;
             trigger.setAttribute('aria-expanded', 'true');
             render(true);
@@ -157,7 +157,7 @@
                 focusDay = today.day;
                 render(true);
             } else if (button.hasAttribute('data-calendar-apply')) {
-                input.value = dateText(draft) + ' ' + (timeInput.value || (input.name === 'to' ? '23:59' : '00:00'));
+                input.value = dateText(draft) + (timeInput ? ' ' + (timeInput.value || (input.name === 'to' ? '23:59' : '00:00')) : '');
                 input.dispatchEvent(new Event('change', { bubbles: true }));
                 close(true);
             }

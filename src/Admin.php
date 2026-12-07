@@ -15,39 +15,63 @@ final readonly class Admin
     {
     }
 
-    public function register(): void
+    public function register(bool $standalone = true): void
     {
-        add_action('admin_menu', [$this, 'menu']);
+        if ($standalone) {
+            add_action('admin_menu', [$this, 'menu']);
+            add_action('admin_enqueue_scripts', [$this, 'enqueueMenuScript']);
+        }
         add_action('admin_post_' . self::ACTION, [$this, 'screen']);
         add_action('admin_post_nopriv_' . self::ACTION, [$this, 'screen']);
+        add_action('woopanel_reports_gateway_fees', [$this, 'fees']);
     }
 
     public function menu(): void
     {
-        if ($this->allowed()) {
-            add_menu_page('گزارش‌های WooPanel', 'گزارش‌های WooPanel', 'manage_options',
-                'woopanel-reports', [$this, 'frame'], 'dashicons-chart-area', 56);
+        if (Access::allowed()) {
+            $hook = add_menu_page('گزارش‌های WooPanel', 'گزارش‌های WooPanel', 'read',
+                'woopanel-reports', [$this, 'openWorkspace'], 'dashicons-chart-area', 56);
+            if ($hook !== false) {
+                add_action('load-' . $hook, [$this, 'openWorkspace']);
+            }
         }
     }
 
-    public function frame(): void
+    public function enqueueMenuScript(): void
     {
-        $this->authorize();
-        $src = add_query_arg('action', self::ACTION, admin_url('admin-post.php'));
-        echo '<iframe src="' . esc_url($src) . '" title="گزارش‌های WooPanel" style="display:block;width:100%;height:calc(100vh - 65px);border:0"></iframe>';
+        if (Access::allowed()) {
+            wp_enqueue_script('woopanel-reports-admin-menu', $this->assets . 'assets/admin-menu.js', [], Workspace::VERSION, true);
+        }
+    }
+
+    public function openWorkspace(): void
+    {
+        Access::authorize(Workspace::url(self::ACTION));
+        wp_safe_redirect(Workspace::url(self::ACTION));
+        exit;
     }
 
     public function screen(): void
     {
-        $this->authorize();
+        $query = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' ? wp_unslash($_GET) : [];
+        if (defined('WOOPANEL_BUNDLED_MODULES')) {
+            \WooPanel\Access::authorize(Workspace::url(self::ACTION, $query), \WooPanel\Access::manager());
+        } else {
+            Access::authorize(Workspace::url(self::ACTION, $query));
+        }
         if (!function_exists('wc_get_orders') || !extension_loaded('intl') || !extension_loaded('bcmath')) {
             wp_die('برای اجرای گزارش‌های WooPanel، ووکامرس و افزونه‌های PHP با نام Intl و BCMath را فعال کنید.', '', ['response' => 503]);
         }
         nocache_headers();
-        header('X-Frame-Options: SAMEORIGIN');
+        header('X-Frame-Options: DENY');
         header('X-Content-Type-Options: nosniff');
-        header("Content-Security-Policy: default-src 'self'; img-src 'self' https:; frame-ancestors 'self'; base-uri 'none'; form-action 'self'");
+        header("Content-Security-Policy: default-src 'self'; img-src 'self' https: data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
         header('Content-Type: text/html; charset=utf-8');
+
+        if (self::field('view') === 'fees') {
+            do_action('woopanel_reports_gateway_fees');
+            exit;
+        }
 
         $route = self::field('view') === 'products' ? 'products' : 'sales';
         $zone = new DateTimeZone('Asia/Tehran');
@@ -58,15 +82,20 @@ final readonly class Admin
         $from = self::field('from', $route === 'products' ? substr($today, 0, 8) . '01 00:00' : $startOfDay);
         $to = self::field('to', $today . ' 23:59');
         $sort = self::field('sort', 'quantity');
-        $woo = new WooRepository();
+        $channels = defined('WOOPANEL_BUNDLED_MODULES') ? \WooPanel\Orders::CHANNELS : [];
+        $channel = self::field('channel');
+        $channel = isset($channels[$channel]) ? $channel : '';
+        $woo = new WooRepository($channel);
         $statuses = apply_filters('woopanel_reports_statuses', ['wc-processing']);
         $currency = html_entity_decode(get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8');
         $title = $route === 'sales' ? 'گزارش فروش' : 'فروش محصولات';
         $options = $route === 'sales' ? $woo->paymentOptions() : $woo->productOptions();
         $values = isset($_GET['filter']) && is_array($_GET['filter']) ? wp_unslash($_GET['filter']) : [];
         $selected = array_values(array_filter(array_slice($values, 0, 100), static fn(mixed $value): bool =>
-            is_string($value) && strlen($value) <= 120 && ($route === 'sales' || array_key_exists($value, $options))));
+            is_string($value) && strlen($value) <= 120
+                && ($route === 'sales' || filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false)));
         $result = null;
+        $pagination = [];
         $dateError = '';
         try {
             $start = Text::parseDate($from, $zone);
@@ -82,39 +111,102 @@ final readonly class Admin
             $reports = new Reports($woo, $statuses);
             $start = $start->format('Y-m-d H:i:s');
             $end = $end->modify('+1 minute')->format('Y-m-d H:i:s');
-            $result = $route === 'sales' ? $reports->sales($start, $end, $selected)
-                : $reports->products($start, $end, array_map('intval', $selected), $sort);
             if ($route === 'sales') {
+                $result = $reports->sales($start, $end, $selected);
                 $options = $result['methods'] + $options;
+            } else {
+                $products = $reports->products($start, $end, array_map('intval', $selected), $sort);
+                $rows = $products['rows'];
+                $size = 25;
+                $total = count($rows);
+                $pages = max(1, (int) ceil($total / $size));
+                $page = max(1, min($pages, (int) self::field('p', '1')));
+                $offset = ($page - 1) * $size;
+                $quantities = [];
+                foreach ($rows as $row) {
+                    $group = $row['product_group'];
+                    $quantities[$group] = ($quantities[$group] ?? 0) + $row['qty'];
+                }
+                $units = array_sum($quantities);
+                $links = ['view' => $route, 'from' => $from, 'to' => $to, 'sort' => $sort,
+                    'channel' => $channel, 'filter' => $selected];
+                $pagination = compact('size', 'total', 'page', 'pages', 'offset', 'units', 'quantities', 'links');
+                $result = array_slice($rows, $offset, $size);
+                $largeImages = $woo->images(array_column($result, 'image_id'), 'large');
+                foreach ($result as &$row) {
+                    $row['large_image'] = $largeImages[$row['image_id']] ?? '';
+                }
+                unset($row);
+                foreach ($products['names'] as $id => $names) {
+                    if (isset($options[$id])) {
+                        $names = [$options[$id] => true] + $names;
+                    }
+                    $options[$id] = implode(' / ', array_keys($names));
+                }
             }
         }
-        if ($route === 'sales') {
-            foreach ($selected as $method) {
-                $options[$method] ??= $method;
-            }
+        foreach ($selected as $value) {
+            $options[$value] ??= $route === 'sales' ? $value : 'محصول شمارهٔ ' . $value;
         }
 
         $view = new View($this->root, $this->assets . 'assets/');
         echo $view->render('report', compact('route', 'title', 'zone', 'today', 'from', 'to', 'sort',
-            'statuses', 'currency', 'options', 'selected', 'result', 'dateError'));
+            'statuses', 'currency', 'options', 'selected', 'result', 'dateError', 'channels', 'channel', 'pagination'));
         exit;
     }
 
-    private function allowed(): bool
+    public function fees(): void
     {
-        return is_user_logged_in() && current_user_can('manage_options')
-            && (in_array('administrator', wp_get_current_user()->roles, true) || (is_multisite() && is_super_admin()));
-    }
-
-    private function authorize(): void
-    {
-        if (!$this->allowed()) {
-            wp_die('این بخش فقط برای مدیران وردپرس در دسترس است.', '', ['response' => 403]);
+        if (defined('WOOPANEL_BUNDLED_MODULES')) {
+            \WooPanel\Access::authorize(Workspace::url(self::ACTION, ['view' => 'fees']), \WooPanel\Access::manager());
+        } else {
+            Access::authorize(Workspace::url(self::ACTION, ['view' => 'fees']));
         }
+        $options = (new WooRepository())->paymentOptions();
+        unset($options['']);
+        $fees = new GatewayFees();
+        $rates = [];
+        foreach (array_keys($options) as $id) {
+            $rates[$id] = $fees->rates((string) $id);
+        }
+        $selected = self::field('gateway');
+        if (!isset($options[$selected])) {
+            $selected = (string) (array_key_first($options) ?? '');
+        }
+        $values = $rates[$selected] ?? $fees->rates('');
+        $error = '';
+        $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+        if ($method === 'POST') {
+            check_admin_referer('woopanel_reports_save_fee');
+            $selected = self::field('gateway', '', $_POST);
+            $values = ['fee' => self::field('fee', '', $_POST), 'tax' => self::field('tax', '', $_POST),
+                'discount' => self::field('discount', (string) $fees->rates($selected)['discount'], $_POST)];
+            try {
+                if (!isset($options[$selected])) {
+                    throw new \InvalidArgumentException('یک درگاه موجود را انتخاب کنید.');
+                }
+                $fees->save($selected, $values['fee'], $values['tax'], defined('WOOPANEL_BUNDLED_MODULES') ? $values['discount'] : null);
+                wp_safe_redirect(Workspace::url(self::ACTION, ['view' => 'fees', 'gateway' => $selected, 'saved' => '1']), 303);
+                exit;
+            } catch (\InvalidArgumentException|\RuntimeException $exception) {
+                status_header($exception instanceof \InvalidArgumentException ? 422 : 500);
+                $error = $exception->getMessage();
+            }
+        } elseif ($method !== 'GET') {
+            wp_die('روش درخواست معتبر نیست.', '', ['response' => 405]);
+        }
+        $title = 'کارمزد درگاه‌ها';
+        $route = 'fees';
+        $saved = $method === 'GET' && self::field('saved') === '1' && isset($rates[$selected]);
+        $nonce = wp_create_nonce('woopanel_reports_save_fee');
+        $view = new View($this->root, $this->assets . 'assets/');
+        echo $view->render('fees', compact('title', 'route', 'options', 'rates', 'selected', 'values', 'error', 'saved', 'nonce'));
     }
 
-    private static function field(string $key, string $default = ''): string
+    private static function field(string $key, string $default = '', ?array $source = null): string
     {
-        return is_string($_GET[$key] ?? null) ? wp_unslash($_GET[$key]) : $default;
+        $source ??= $_GET;
+
+        return is_string($source[$key] ?? null) ? wp_unslash($source[$key]) : $default;
     }
 }

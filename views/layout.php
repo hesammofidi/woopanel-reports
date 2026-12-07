@@ -1,4 +1,5 @@
 <?php defined('ABSPATH') || exit; ?>
+<?php \WooPanelReports\Workspace::prepareToolbar(); ?>
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -7,22 +8,23 @@
     <title><?= $e($title) ?> | WooPanel</title>
     <link rel="stylesheet" href="<?= $e($assets . 'bootstrap.rtl.min.css') ?>">
     <link rel="stylesheet" href="<?= $e($assets . 'app.css') ?>">
-    <script defer src="<?= $e($assets . 'app.js') ?>"></script>
-    <script defer src="<?= $e($assets . 'persian-calendar.js') ?>"></script>
+    <link rel="stylesheet" href="<?= esc_url(includes_url('css/dashicons.min.css')) ?>">
+    <link rel="stylesheet" href="<?= esc_url(includes_url('css/admin-bar-rtl.min.css')) ?>">
+    <link rel="stylesheet" href="<?= $e($assets . 'workspace.css?ver=' . \WooPanelReports\Workspace::VERSION) ?>">
+    <link rel="stylesheet" href="<?= $e($assets . 'responsive.css?ver=' . \WooPanelReports\Workspace::VERSION) ?>">
+    <script defer src="<?= $e($assets . 'navigation.js?ver=' . \WooPanelReports\Workspace::VERSION) ?>"></script>
+    <script defer src="<?= $e($assets . 'app.js?ver=' . (defined('WOOPANEL_BUNDLED_MODULES') ? \WooPanel\Hub::VERSION : \WooPanelReports\Workspace::VERSION)) ?>"></script>
+    <?php if ($route !== 'fees'): ?><script defer src="<?= $e($assets . 'persian-calendar.js') ?>"></script><?php endif; ?>
+    <?php if (defined('WOOPANEL_BUNDLED_MODULES')): ?>
+        <link rel="stylesheet" href="<?= $e(\WooPanel\Hub::assets() . 'hub.css?ver=' . \WooPanel\Hub::VERSION) ?>">
+        <script defer src="<?= $e(\WooPanel\Hub::assets() . 'hub.js?ver=' . \WooPanel\Hub::VERSION) ?>"></script>
+        <?php \WooPanel\App::head(); ?>
+    <?php endif; ?>
 </head>
 <body class="dashboard-body">
-<aside class="dashboard-sidebar no-print">
-    <a class="brand" href="<?= $e($url(['view' => 'sales'])) ?>">
-        <span class="brand-mark" aria-hidden="true">W</span><span><b>WooPanel</b><small>گزارش‌های فروشگاه</small></span>
-    </a>
-    <nav class="dashboard-nav" aria-label="منوی پنل گزارش‌گیری">
-        <?php foreach (['sales' => 'گزارش فروش', 'products' => 'فروش محصولات'] as $key => $label): ?>
-            <a href="<?= $e($url(['view' => $key])) ?>" <?= $route === $key ? 'aria-current="page"' : '' ?>>
-                <span class="nav-icon icon-<?= $e($key) ?>" aria-hidden="true"></span><?= $e($label) ?>
-            </a>
-        <?php endforeach; ?>
-    </nav>
-</aside>
+<?php $active = $route; require __DIR__ . '/workspace-navigation.php'; ?>
 <main class="dashboard-main" id="main-content"><?= $content ?></main>
+<?php if (defined('WOOPANEL_BUNDLED_MODULES')): ?><div class="hub-loading no-print" data-woopanel-loading hidden role="status"><div><span class="spinner-border" aria-hidden="true"></span> در حال پردازش…</div></div><?php endif; ?>
+<?php wp_print_scripts('admin-bar'); ?>
 </body>
 </html>

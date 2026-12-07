@@ -1,0 +1,49 @@
+@font-face {
+    font-family: WooPanelVazirmatn;
+    src: url('../modules/woopanel-invoices/assets/fonts/Vazirmatn-Regular.woff2') format('woff2');
+    font-display: swap;
+}
+.login.woopanel-login {
+    --woo-purple: #38216f;
+    background: radial-gradient(ellipse at 80% 6%, #e8dcff, transparent 56%), #f6f5fb;
+    color: #242039;
+    font-family: WooPanelVazirmatn, Tahoma, sans-serif;
+}
+.woopanel-login #login {
+    position: relative; direction: rtl; box-sizing: border-box;
+    width: min(780px, calc(100% - 32px)); min-height: 390px;
+    margin: clamp(20px, 12vh, 110px) auto 24px;
+    padding: 28px min(351px, calc(45vw - 14px)) 28px 30px;
+    border-radius: 22px; background: white; box-shadow: 0 20px 70px #31235320;
+}
+.woopanel-login #login h1 { display: none; }
+.woopanel-login .woopanel-login-brand {
+    position: absolute; inset: 0 0 0 auto; box-sizing: border-box; width: 41%;
+    padding: 38px 28px; color: white; border-radius: 0 22px 22px 0;
+    background: radial-gradient(ellipse at 15% 75%, #7355d6, transparent 75%), #2b2054;
+}
+.woopanel-login-brand strong { font-size: clamp(1.25rem, 3.6vw, 2rem); line-height: 1.5; }
+.woopanel-login-brand p { margin-block-start: 10px; color: #eee8ff; line-height: 1.8; }
+.woopanel-login-art {
+    position: absolute; inset-inline: 16%; bottom: 30px; height: 92px;
+    display: flex; align-items: end; gap: 7%; border-block-end: 1px solid #d9cdff64; padding-inline: 7%;
+}
+.woopanel-login-art i { flex: 1; height: 32%; border-radius: 5px 5px 0 0; background: linear-gradient(#d2c4ffac, #a18ae64c); }
+.woopanel-login-art i:nth-child(2) { height: 46%; }
+.woopanel-login-art i:nth-child(3) { height: 43%; }
+.woopanel-login-art i:nth-child(4) { height: 71%; }
+.woopanel-login-art i:nth-child(5) { height: 91%; }
+.woopanel-login .woopanel-login-title { margin-bottom: 18px; }
+.woopanel-login .woopanel-login-title h2 { font-size: 24px; margin: 0; }
+.woopanel-login #loginform { border: 0; margin-top: 0; padding: 0; box-shadow: none; overflow-wrap: anywhere; }
+.woopanel-login #loginform :is(input[type="text"], input[type="password"]) { max-width: 100%; }
+.woopanel-login .button-primary { background: var(--woo-purple); border-color: var(--woo-purple); }
+.woopanel-login .button-primary:hover, .woopanel-login .button-primary:focus { background: #503187; border-color: #503187; }
+.woopanel-login #backtoblog { display: none; }
+@media (max-width: 590px) {
+    .woopanel-login #login { width: min(390px, calc(100% - 24px)); min-height: 0; margin-block-start: 18px; padding: 0 20px 20px; }
+    .woopanel-login .woopanel-login-brand {
+        position: static; width: auto; margin: 0 -20px 22px; padding: 18px 20px; border-radius: 22px 22px 0 0;
+    }
+    .woopanel-login-art { display: none; }
+}

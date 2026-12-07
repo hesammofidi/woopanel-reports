@@ -53,6 +53,16 @@ final readonly class Reports
             }
         }
         $totals['net'] = bcsub(bcsub($totals['total'], $totals['shipping_total'], 8), $totals['tax'], 8);
+        $fees = new GatewayFees();
+        $totals['gateway_fees'] = $totals['gateway_fee_tax'] = '0';
+        foreach ($gateways as $id => &$gateway) {
+            $gateway += $fees->calculate((string) $id, $gateway['total']);
+            $totals['gateway_fees'] = bcadd($totals['gateway_fees'], $gateway['fee'], 8);
+            $totals['gateway_fee_tax'] = bcadd($totals['gateway_fee_tax'], $gateway['fee_tax'], 8);
+        }
+        unset($gateway);
+        $totals['net_after_fees'] = bcsub(bcsub($totals['net'], $totals['gateway_fees'], 8), $totals['gateway_fee_tax'], 8);
+        $totals['net_percent'] = GatewayFees::percentage($totals['net_after_fees'], $totals['total']);
         uasort($gateways, static fn(array $a, array $b): int => bccomp($b['total'], $a['total'], 8));
 
         return ['totals' => $totals, 'orders' => $orders, 'quantity' => $quantity, 'gateways' => $gateways, 'methods' => $availableMethods];
@@ -61,41 +71,54 @@ final readonly class Reports
     public function products(string $from, string $to, array $selected, string $sort): array
     {
         $groups = $ids = [];
+        $historicalNames = [];
+        $latestNames = [];
         $selected = array_fill_keys($selected, true);
         foreach ($this->woo->reportBatches($from, $to, $this->statuses, true) as $batch) {
             foreach ($batch as $order) {
                 foreach ($order['lines'] as $line) {
-                    if ($selected !== [] && !isset($selected[$line['product']])) {
+                    $productId = $line['product'];
+                    $variationId = $line['variation'];
+                    $name = $line['name'] !== '' ? $line['name'] : 'محصول بدون نام';
+                    if ($productId > 0) {
+                        $historicalNames[$productId][$name] = true;
+                    }
+                    if ($selected !== [] && !isset($selected[$productId])) {
                         continue;
                     }
-                    $key = $line['product'] . ':' . $line['variation'];
+                    $productGroup = $productId > 0 ? (string) $productId : '0:' . $name;
+                    if ($productId > 0 && $order['date_utc'] >= ($latestNames[$productId]['date'] ?? '')) {
+                        $latestNames[$productId] = ['name' => $name, 'date' => $order['date_utc']];
+                    }
+                    $key = $variationId . ':' . $productGroup;
                     $group = $groups[$key] ?? ['qty' => 0, 'date' => ''];
                     $qty = $group['qty'] + $line['qty'];
                     if ($order['date_utc'] >= $group['date']) {
-                        $group = [...$line, 'date' => $order['date_utc']];
+                        $group = [...$line, 'name' => $name, 'product_group' => $productGroup, 'date' => $order['date_utc']];
                     }
                     $group['qty'] = $qty;
                     $groups[$key] = $group;
-                    $ids[$line['product']] = $line['product'];
-                    $ids[$line['variation']] = $line['variation'];
+                    $ids[$productId] = $productId;
+                    $ids[$variationId] = $variationId;
                 }
             }
         }
         $products = $this->woo->products($ids);
         $images = $this->woo->images(array_column($products, 'image'));
         foreach ($groups as &$group) {
-            $product = $products[$group['product']] ?? [];
-            $group['name'] = $product['title'] ?? $group['name'];
-            $image = $images[$products[$group['variation']]['image'] ?? 0] ?? $images[$product['image'] ?? 0] ?? null;
-            $group['image'] = $image ?? '';
+            $productId = $group['product'];
+            $group['name'] = $products[$productId]['title'] ?? $latestNames[$productId]['name'] ?? $group['name'];
+            $variationImage = $products[$group['variation']]['image'] ?? 0;
+            $group['image_id'] = isset($images[$variationImage]) ? $variationImage : ($products[$productId]['image'] ?? 0);
+            $group['image'] = $images[$group['image_id']] ?? '';
         }
         unset($group);
         usort($groups, static fn(array $a, array $b): int => match ($sort) {
             'date' => [$b['date'], $b['qty']] <=> [$a['date'], $a['qty']],
-            'product' => [$a['name'], $a['product'], -$a['qty']] <=> [$b['name'], $b['product'], -$b['qty']],
+            'product' => [$a['name'], $a['product_group'], -$a['qty']] <=> [$b['name'], $b['product_group'], -$b['qty']],
             default => [$b['qty'], $b['date']] <=> [$a['qty'], $a['date']],
         });
 
-        return $groups;
+        return ['rows' => $groups, 'names' => $historicalNames];
     }
 }

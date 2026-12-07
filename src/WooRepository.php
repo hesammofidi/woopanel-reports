@@ -11,6 +11,10 @@ use WC_Order_Item_Product;
 
 final class WooRepository
 {
+    public function __construct(private readonly string $channel = '')
+    {
+    }
+
     public function reportBatches(string $from, string $to, array $statuses, bool $attributes): iterable
     {
         if ($statuses === []) {
@@ -21,10 +25,11 @@ final class WooRepository
         $end = (new DateTimeImmutable($to, $utc))->getTimestamp() - 1;
         $page = 1;
         do {
+            $filters = $this->channel !== '' && defined('WOOPANEL_BUNDLED_MODULES') ? \WooPanel\Orders::query($this->channel) : [];
             $orders = wc_get_orders([
                 'type' => 'shop_order', 'status' => $statuses, 'limit' => 100, 'paged' => $page++,
                 'orderby' => 'ID', 'order' => 'ASC', 'date_created' => "$start...$end",
-            ]);
+            ] + $filters);
             if ($orders !== []) {
                 yield array_map(fn(WC_Order $order): array => $this->mapOrder($order, $attributes), $orders);
             }
@@ -63,7 +68,7 @@ final class WooRepository
             $product = wc_get_product($id);
             if ($product) {
                 $result[$id] = [
-                    'title' => $product->get_name(), 'price' => $product->get_regular_price('edit'),
+                    'title' => $product->get_name('edit'), 'price' => $product->get_regular_price('edit'),
                     'image' => $product->get_image_id(),
                 ];
             }
@@ -72,11 +77,11 @@ final class WooRepository
         return $result;
     }
 
-    public function images(array $ids): array
+    public function images(array $ids, string $size = 'woocommerce_thumbnail'): array
     {
         $urls = [];
         foreach (array_unique(array_filter($ids)) as $id) {
-            $url = wp_get_attachment_image_url($id, 'woocommerce_thumbnail');
+            $url = wp_get_attachment_image_url($id, $size);
             if ($url) {
                 $urls[$id] = esc_url_raw($url, ['http', 'https']);
             }
@@ -91,8 +96,8 @@ final class WooRepository
         foreach ($order->get_items() as $item) {
             if ($item instanceof WC_Order_Item_Product) {
                 $lines[] = [
-                    'name' => $item->get_name(), 'product' => $item->get_product_id(),
-                    'variation' => $item->get_variation_id(), 'qty' => (int) $item->get_quantity(),
+                    'name' => $item->get_name('edit'), 'product' => $item->get_product_id('edit'),
+                    'variation' => $item->get_variation_id('edit'), 'qty' => (int) $item->get_quantity('edit'),
                     'subtotal' => Text::decimal($item->get_subtotal('edit')),
                     'attributes' => $attributes ? $this->attributes($item) : '',
                 ];

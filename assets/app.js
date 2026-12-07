@@ -126,6 +126,36 @@ if (picker) {
     });
 }
 
+const gatewayFees = document.querySelector('[data-gateway-fees]');
+if (gatewayFees) {
+    const gateway = gatewayFees.elements.gateway;
+    gateway.addEventListener('change', () => {
+        const { fee, tax, discount } = gateway.selectedOptions[0].dataset;
+        gatewayFees.elements.fee.value = fee;
+        gatewayFees.elements.tax.value = tax;
+        if (gatewayFees.elements.discount) gatewayFees.elements.discount.value = discount;
+    });
+}
+
+const productDialog = document.querySelector('[data-product-dialog]');
+if (productDialog?.showModal) {
+    const image = productDialog.querySelector('img');
+    let opener;
+    document.addEventListener('click', event => {
+        const link = event.target.closest('[data-product-image]');
+        if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        opener = link;
+        image.src = link.href;
+        const name = link.closest('.product-cell').querySelector('b').textContent;
+        image.alt = name;
+        productDialog.querySelector('p').textContent = name;
+        productDialog.showModal();
+    });
+    productDialog.addEventListener('click', event => { if (event.target === productDialog) productDialog.close(); });
+    productDialog.addEventListener('close', () => opener?.focus());
+}
+
 if (document.querySelector('[data-auto-print]')) {
     window.addEventListener('load', () => window.print(), { once: true });
 }

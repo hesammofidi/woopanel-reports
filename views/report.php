@@ -21,6 +21,14 @@
         <input type="hidden" name="view" value="<?= $e($route) ?>">
         <?= $this->render('date-field', ['name' => 'from', 'label' => 'از تاریخ و ساعت', 'value' => $from, 'today' => $today], false) ?>
         <?= $this->render('date-field', ['name' => 'to', 'label' => 'تا تاریخ و ساعت', 'value' => $to, 'today' => $today], false) ?>
+        <?php if ($channels !== []): ?>
+            <label>نوع خرید<select class="form-select" name="channel">
+                <option value="">همهٔ کانال‌ها</option>
+                <?php foreach ($channels as $id => $label): ?>
+                    <option value="<?= $e($id) ?>" <?= $id === $channel ? 'selected' : '' ?>><?= $e($label) ?></option>
+                <?php endforeach; ?>
+            </select></label>
+        <?php endif; ?>
         <?php $filterLabel = $route === 'sales' ? 'درگاه پرداخت' : 'محصول'; ?>
         <div class="filter-field">
             <span class="field-label" id="report-filter-label"><?= $e($filterLabel) ?></span>
@@ -59,7 +67,7 @@
 </section>
 <?php if ($result !== null): ?>
     <?= $this->render($route === 'sales' ? 'sales-results' : 'product-results',
-        compact('result', 'currency', 'zone', 'sort'), false) ?>
+        compact('result', 'currency', 'zone', 'sort', 'pagination'), false) ?>
 <?php elseif ($dateError === ''): ?>
     <div class="surface empty-state"><h2>گزارش آمادهٔ محاسبه است</h2><p>بازهٔ موردنظر را انتخاب کنید و «محاسبهٔ گزارش» را بزنید.</p></div>
 <?php endif; ?>

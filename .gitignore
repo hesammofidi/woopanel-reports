@@ -3,3 +3,6 @@
 /release/
 /.env
 /wp-config.php
+
+/suite/release/
+/suite/woopanel-invoices/vendor/

@@ -1,0 +1,28 @@
+.dashboard-body {
+    --toolbar-height: 32px;
+    padding-block-start: var(--toolbar-height);
+}
+
+.woopanel-toolbar { position: absolute; inset: 0 0 auto; }
+
+.gateway-results .dashboard-table { min-width: 720px; }
+.icon-fees { border: 1.5px solid currentColor; border-radius: 50%; }
+.icon-fees::after { content: "%"; position: absolute; inset: 0; text-align: center; font-size: 10px; line-height: 13px; }
+
+.dashboard-sidebar {
+    top: var(--toolbar-height);
+    height: calc(100vh - var(--toolbar-height));
+}
+
+@media (max-width: 782px) {
+    .dashboard-body { --toolbar-height: 46px; }
+    .woopanel-toolbar #wpadminbar { position: fixed; }
+}
+
+@media (max-width: 760px) {
+    .dashboard-sidebar { height: auto; }
+}
+
+@media print {
+    .dashboard-body { padding-block-start: 0; }
+}
