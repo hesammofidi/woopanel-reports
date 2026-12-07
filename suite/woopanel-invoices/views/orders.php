@@ -59,6 +59,7 @@
         <span class="selection-chip" aria-live="polite"><b data-count>0</b> انتخاب‌شده</span>
         <button class="btn btn-sm btn-primary" data-selected disabled>نمایش فاکتورها</button>
         <button class="btn btn-sm btn-light" formaction="<?= $e($url(['view' => 'pdf'])) ?>" data-selected disabled>دانلود PDF</button>
+        <button class="btn btn-sm btn-light" formaction="<?= $e($url(['view' => 'xlsx'])) ?>" data-selected disabled>دانلود اکسل</button>
         <button class="btn btn-sm btn-outline-success" formaction="<?= $e($url(['view' => 'mark'])) ?>" data-selected disabled>علامت چاپ شده</button>
         <button class="btn btn-sm btn-outline-danger" formaction="<?= $e($url(['view' => 'unmark'])) ?>" data-selected disabled>حذف علامت چاپ</button>
         <button type="button" class="btn btn-sm btn-link" data-clear data-selected disabled>لغو انتخاب</button>

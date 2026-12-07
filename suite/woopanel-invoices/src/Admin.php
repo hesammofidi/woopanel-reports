@@ -70,10 +70,10 @@ final readonly class Admin
         if ($method === 'POST' && !wp_verify_nonce(self::field($_POST, 'csrf'), self::NONCE)) {
             wp_die('درخواست معتبر نیست. صفحه را دوباره باز کنید.', '', ['response' => 403]);
         }
-        if (!in_array($route, ['orders', 'invoice', 'pdf', 'mark', 'unmark', 'print'], true)) {
+        if (!in_array($route, ['orders', 'invoice', 'pdf', 'xlsx', 'mark', 'unmark', 'print'], true)) {
             wp_die('صفحه پیدا نشد.', '', ['response' => 404]);
         }
-        if (in_array($route, ['pdf', 'mark', 'unmark', 'print'], true) && $method !== 'POST') {
+        if (in_array($route, ['pdf', 'xlsx', 'mark', 'unmark', 'print'], true) && $method !== 'POST') {
             wp_die('این عملیات از فرم سفارش‌ها انجام می‌شود.', '', ['response' => 405]);
         }
         nocache_headers();
@@ -173,6 +173,14 @@ final readonly class Admin
             wp_die('سفارشی پیدا نشد.', '', ['response' => 404]);
         }
         $ids = array_column($orders, 'id');
+        if ($route === 'xlsx') {
+            if (!class_exists(\ZipArchive::class)) {
+                wp_die('برای خروجی اکسل، افزونهٔ PHP با نام Zip لازم است.', '', ['response' => 503]);
+            }
+            $this->download(OrderWorkbook::render($this->root, $orders, $data['zone']),
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'orders', 'xlsx');
+            return;
+        }
         $invoice = apply_filters('woopanel_invoices_sender', [
             'title' => 'B E N I C O', 'subtitle' => 'BY  BEHNAZ  &  BAHAR',
             'sender' => 'مزون BENICO', 'postbox' => '14875/139',
@@ -182,14 +190,17 @@ final readonly class Admin
             if (!extension_loaded('gd') || !is_readable($this->root . '/pdf-vendor/autoload.php')) {
                 wp_die('برای تولید PDF، افزونهٔ PHP با نام GD و بستهٔ کامل چاپ فاکتور لازم است.', '', ['response' => 503]);
             }
-            require_once $this->root . '/pdf-vendor/autoload.php';
-            $pdf = InvoicePdf::render($this->root, $view, $data);
+            ob_start();
+            try {
+                require_once $this->root . '/pdf-vendor/autoload.php';
+                $pdf = InvoicePdf::render($this->root, $view, $data);
+            } finally {
+                ob_end_clean();
+            }
             if (!isset($_POST['single_id'])) {
                 $store->update($ids, true);
             }
-            header('Content-Type: application/pdf');
-            header('Content-Disposition: attachment; filename="invoices-' . gmdate('Ymd-His') . '.pdf"');
-            echo $pdf;
+            $this->download($pdf, 'application/pdf', 'invoices', 'pdf');
             return;
         }
         if (in_array($route, ['mark', 'unmark', 'print'], true)) {
@@ -205,6 +216,13 @@ final readonly class Admin
         $tracking = $store->forOrders($ids);
         $autoPrint = !$post && self::field($_GET, 'print') === '1';
         echo $view->render('invoices', $data + compact('tracking', 'autoPrint'));
+    }
+
+    private function download(string $content, string $mime, string $name, string $extension): void
+    {
+        header('Content-Type: ' . $mime);
+        header('Content-Disposition: attachment; filename="' . $name . '-' . gmdate('Ymd-His') . '.' . $extension . '"');
+        echo $content;
     }
 
     private static function field(array $source, string $key, string $default = ''): string

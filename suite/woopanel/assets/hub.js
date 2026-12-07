@@ -16,7 +16,7 @@
             if (event.defaultPrevented) return;
             const form = event.target;
             const target = new URL(event.submitter?.getAttribute('formaction') || form.action, location.href);
-            if (target.origin === location.origin && target.searchParams.get('view') !== 'pdf') start();
+            if (target.origin === location.origin && !['pdf', 'xlsx'].includes(target.searchParams.get('view'))) start();
         });
         document.addEventListener('click', event => {
             const link = event.target.closest('.dashboard-nav a, .brand, .table-pagination a, .order-actions a, .hub-analytics-heading a, .hub-more');

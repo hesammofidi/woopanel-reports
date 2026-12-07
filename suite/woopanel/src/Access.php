@@ -93,12 +93,8 @@ final class Access
             return $redirect;
         }
         $target = wp_validate_redirect($requested, '');
-        $parts = wp_parse_url($target);
-        if (is_array($parts) && ($parts['path'] ?? '') === wp_parse_url(admin_url('admin-post.php'), PHP_URL_PATH)) {
-            parse_str($parts['query'] ?? '', $query);
-            if (self::actionAllowed($query['action'] ?? null)) {
-                return $target;
-            }
+        if (Routes::isPanelTarget($target)) {
+            return $target;
         }
 
         return Hub::home();

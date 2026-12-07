@@ -33,12 +33,24 @@ final class InvoicePdf
                 'default_font' => 'vazir',
             ]);
             $pdf->SetDirectionality('rtl');
+            $pdf->SetTitle('BENICO · فاکتورهای سفارش');
+            $pdf->shrink_tables_to_fit = 1;
             $pdf->WriteHTML(file_get_contents($root . '/views/invoice-pdf.css'), HTMLParserMode::HEADER_CSS);
-            foreach (array_values($data['orders']) as $index => $order) {
-                if ($index > 0) {
-                    $pdf->AddPage();
+            $started = false;
+            foreach ($data['orders'] as $order) {
+                foreach (array_chunk($order['lines'], 7) ?: [[]] as $index => $lines) {
+                    if ($started) {
+                        $pdf->AddPage();
+                    }
+                    $started = true;
+                    $label = $order;
+                    $label['lines'] = $lines;
+                    if ($index > 0) {
+                        $label['note'] = '';
+                    }
+                    $pdf->WriteHTML($view->render('invoice-label',
+                        [...$data, 'order' => $label, 'continuation' => $index > 0], false), HTMLParserMode::HTML_BODY);
                 }
-                $pdf->WriteHTML($view->render('invoice-label', [...$data, 'order' => $order], false), HTMLParserMode::HTML_BODY);
             }
 
             return $pdf->Output('', Destination::STRING_RETURN);

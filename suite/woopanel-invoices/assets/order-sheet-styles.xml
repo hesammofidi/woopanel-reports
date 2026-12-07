@@ -1,0 +1,841 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x14ac x16r2 xr" xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac" xmlns:x16r2="http://schemas.microsoft.com/office/spreadsheetml/2015/02/main" xmlns:xr="http://schemas.microsoft.com/office/spreadsheetml/2014/revision">
+  <numFmts count="3">
+    <numFmt numFmtId="164" formatCode="00000000000" />
+    <numFmt numFmtId="165" formatCode="0000" />
+    <numFmt numFmtId="166" formatCode="[$-3000401]0" />
+  </numFmts>
+  <fonts count="35">
+    <font>
+      <sz val="11" />
+      <color theme="1" />
+      <name val="Calibri" />
+      <family val="2" />
+      <scheme val="minor" />
+    </font>
+    <font>
+      <b />
+      <sz val="16" />
+      <color theme="1" />
+      <name val="B Nazanin" />
+      <charset val="178" />
+    </font>
+    <font>
+      <b />
+      <sz val="14" />
+      <color theme="1" />
+      <name val="Calibri" />
+      <family val="2" />
+      <scheme val="minor" />
+    </font>
+    <font>
+      <sz val="14" />
+      <color theme="1" />
+      <name val="Calibri" />
+      <family val="2" />
+      <scheme val="minor" />
+    </font>
+    <font>
+      <sz val="16" />
+      <color theme="1" />
+      <name val="Calibri" />
+      <family val="2" />
+      <scheme val="minor" />
+    </font>
+    <font>
+      <b />
+      <sz val="16" />
+      <color theme="1" />
+      <name val="Calibri" />
+      <family val="2" />
+      <scheme val="minor" />
+    </font>
+    <font>
+      <sz val="18" />
+      <color theme="1" />
+      <name val="Calibri" />
+      <family val="2" />
+      <scheme val="minor" />
+    </font>
+    <font>
+      <b />
+      <sz val="18" />
+      <color theme="1" />
+      <name val="Calibri" />
+      <family val="2" />
+      <scheme val="minor" />
+    </font>
+    <font>
+      <b />
+      <sz val="16" />
+      <color rgb="FFFF0000" />
+      <name val="Calibri" />
+      <family val="2" />
+      <scheme val="minor" />
+    </font>
+    <font>
+      <sz val="22" />
+      <color theme="1" />
+      <name val="Calibri" />
+      <family val="2" />
+      <scheme val="minor" />
+    </font>
+    <font>
+      <sz val="16" />
+      <color theme="1" />
+      <name val="B Nazanin" />
+      <charset val="178" />
+    </font>
+    <font>
+      <sz val="11" />
+      <color theme="1" />
+      <name val="B Nazanin" />
+      <charset val="178" />
+    </font>
+    <font>
+      <b />
+      <sz val="20" />
+      <color theme="1" />
+      <name val="B Nazanin" />
+      <charset val="178" />
+    </font>
+    <font>
+      <sz val="20" />
+      <color theme="1" />
+      <name val="B Nazanin" />
+      <charset val="178" />
+    </font>
+    <font>
+      <sz val="18" />
+      <color theme="1" />
+      <name val="B Nazanin" />
+      <charset val="178" />
+    </font>
+    <font>
+      <sz val="16" />
+      <color theme="1" />
+      <name val="Calibri Light" />
+      <family val="1" />
+      <scheme val="major" />
+    </font>
+    <font>
+      <sz val="16" />
+      <color theme="1" />
+      <name val="Copperplate Gothic Bold" />
+      <family val="2" />
+    </font>
+    <font>
+      <sz val="28" />
+      <color theme="1" />
+      <name val="Copperplate Gothic Bold" />
+      <family val="2" />
+    </font>
+    <font>
+      <sz val="48" />
+      <color theme="1" />
+      <name val="Copperplate Gothic Bold" />
+      <family val="2" />
+    </font>
+    <font>
+      <vertAlign val="subscript" />
+      <sz val="18" />
+      <color theme="1" />
+      <name val="Copperplate Gothic Bold" />
+      <family val="2" />
+    </font>
+    <font>
+      <b />
+      <sz val="18" />
+      <color theme="1" />
+      <name val="B Nazanin" />
+      <charset val="178" />
+    </font>
+    <font>
+      <b />
+      <sz val="14" />
+      <color theme="1" />
+      <name val="B Nazanin" />
+      <charset val="178" />
+    </font>
+    <font>
+      <sz val="22" />
+      <color theme="1" />
+      <name val="B Nazanin" />
+      <charset val="178" />
+    </font>
+    <font>
+      <sz val="8" />
+      <name val="Calibri" />
+      <family val="2" />
+      <scheme val="minor" />
+    </font>
+    <font>
+      <b />
+      <sz val="22" />
+      <color theme="1" />
+      <name val="Calibri" />
+      <family val="2" />
+      <scheme val="minor" />
+    </font>
+    <font>
+      <sz val="11" />
+      <color rgb="FF000000" />
+      <name val="Calibri" />
+      <family val="2" />
+    </font>
+    <font>
+      <sz val="11" />
+      <color rgb="FF000000" />
+      <name val="Calibri" />
+      <family val="2" />
+    </font>
+    <font>
+      <sz val="11" />
+      <color rgb="FF000000" />
+      <name val="Calibri" />
+      <family val="2" />
+    </font>
+    <font>
+      <sz val="11" />
+      <color rgb="FF000000" />
+      <name val="Calibri" />
+      <family val="2" />
+    </font>
+    <font>
+      <sz val="11" />
+      <color rgb="FF000000" />
+      <name val="Calibri" />
+      <family val="2" />
+    </font>
+    <font>
+      <sz val="16" />
+      <color rgb="FF000000" />
+      <name val="Calibri" />
+      <family val="2" />
+    </font>
+    <font>
+      <u />
+      <sz val="11" />
+      <color theme="10" />
+      <name val="Calibri" />
+      <family val="2" />
+      <scheme val="minor" />
+    </font>
+    <font>
+      <sz val="11" />
+      <color rgb="FF000000" />
+      <name val="Calibri" />
+      <family val="2" />
+    </font>
+    <font>
+      <b />
+      <sz val="20" />
+      <color theme="1" />
+      <name val="B Nazanin" />
+      <family val="2" />
+      <charset val="178" />
+    </font>
+    <font>
+      <sz val="20" />
+      <color theme="1" />
+      <name val="Copperplate Gothic Bold" />
+      <family val="2" />
+      <charset val="178" />
+    </font>
+  </fonts>
+  <fills count="13">
+    <fill>
+      <patternFill patternType="none" />
+    </fill>
+    <fill>
+      <patternFill patternType="gray125" />
+    </fill>
+    <fill>
+      <patternFill patternType="solid">
+        <fgColor theme="7" tint="0.79998168889431442" />
+        <bgColor indexed="64" />
+      </patternFill>
+    </fill>
+    <fill>
+      <patternFill patternType="solid">
+        <fgColor rgb="FFFFFF00" />
+        <bgColor indexed="64" />
+      </patternFill>
+    </fill>
+    <fill>
+      <patternFill patternType="solid">
+        <fgColor rgb="FFFAA4F0" />
+        <bgColor indexed="64" />
+      </patternFill>
+    </fill>
+    <fill>
+      <patternFill patternType="solid">
+        <fgColor theme="3" tint="0.79998168889431442" />
+        <bgColor indexed="64" />
+      </patternFill>
+    </fill>
+    <fill>
+      <patternFill patternType="solid">
+        <fgColor theme="0" />
+        <bgColor indexed="64" />
+      </patternFill>
+    </fill>
+    <fill>
+      <patternFill patternType="solid">
+        <fgColor theme="7" tint="0.59999389629810485" />
+        <bgColor indexed="64" />
+      </patternFill>
+    </fill>
+    <fill>
+      <patternFill patternType="solid">
+        <fgColor theme="9" tint="0.39997558519241921" />
+        <bgColor indexed="64" />
+      </patternFill>
+    </fill>
+    <fill>
+      <patternFill patternType="solid">
+        <fgColor theme="2" />
+        <bgColor indexed="64" />
+      </patternFill>
+    </fill>
+    <fill>
+      <patternFill patternType="solid">
+        <fgColor rgb="FFC2F36B" />
+        <bgColor indexed="64" />
+      </patternFill>
+    </fill>
+    <fill>
+      <patternFill patternType="solid">
+        <fgColor theme="5" tint="0.79998168889431442" />
+        <bgColor indexed="64" />
+      </patternFill>
+    </fill>
+    <fill>
+      <patternFill patternType="solid">
+        <fgColor rgb="FFFF0000" />
+        <bgColor indexed="64" />
+      </patternFill>
+    </fill>
+  </fills>
+  <borders count="18">
+    <border>
+      <left />
+      <right />
+      <top />
+      <bottom />
+      <diagonal />
+    </border>
+    <border>
+      <left style="medium">
+        <color indexed="64" />
+      </left>
+      <right style="medium">
+        <color indexed="64" />
+      </right>
+      <top style="medium">
+        <color indexed="64" />
+      </top>
+      <bottom style="medium">
+        <color indexed="64" />
+      </bottom>
+      <diagonal />
+    </border>
+    <border>
+      <left style="medium">
+        <color indexed="64" />
+      </left>
+      <right />
+      <top style="medium">
+        <color indexed="64" />
+      </top>
+      <bottom style="medium">
+        <color indexed="64" />
+      </bottom>
+      <diagonal />
+    </border>
+    <border>
+      <left style="thin">
+        <color indexed="64" />
+      </left>
+      <right style="thin">
+        <color indexed="64" />
+      </right>
+      <top style="thin">
+        <color indexed="64" />
+      </top>
+      <bottom style="thin">
+        <color indexed="64" />
+      </bottom>
+      <diagonal />
+    </border>
+    <border>
+      <left style="medium">
+        <color indexed="64" />
+      </left>
+      <right style="thin">
+        <color indexed="64" />
+      </right>
+      <top style="medium">
+        <color indexed="64" />
+      </top>
+      <bottom style="medium">
+        <color indexed="64" />
+      </bottom>
+      <diagonal />
+    </border>
+    <border>
+      <left style="thin">
+        <color indexed="64" />
+      </left>
+      <right style="thin">
+        <color indexed="64" />
+      </right>
+      <top style="medium">
+        <color indexed="64" />
+      </top>
+      <bottom style="medium">
+        <color indexed="64" />
+      </bottom>
+      <diagonal />
+    </border>
+    <border>
+      <left />
+      <right style="thin">
+        <color indexed="64" />
+      </right>
+      <top style="medium">
+        <color indexed="64" />
+      </top>
+      <bottom />
+      <diagonal />
+    </border>
+    <border>
+      <left />
+      <right style="thin">
+        <color indexed="64" />
+      </right>
+      <top />
+      <bottom />
+      <diagonal />
+    </border>
+    <border>
+      <left />
+      <right style="thin">
+        <color indexed="64" />
+      </right>
+      <top />
+      <bottom style="thin">
+        <color indexed="64" />
+      </bottom>
+      <diagonal />
+    </border>
+    <border>
+      <left />
+      <right />
+      <top />
+      <bottom style="thin">
+        <color indexed="64" />
+      </bottom>
+      <diagonal />
+    </border>
+    <border>
+      <left style="medium">
+        <color indexed="64" />
+      </left>
+      <right />
+      <top style="medium">
+        <color indexed="64" />
+      </top>
+      <bottom style="thin">
+        <color indexed="64" />
+      </bottom>
+      <diagonal />
+    </border>
+    <border>
+      <left style="medium">
+        <color indexed="64" />
+      </left>
+      <right style="medium">
+        <color indexed="64" />
+      </right>
+      <top style="medium">
+        <color indexed="64" />
+      </top>
+      <bottom style="thin">
+        <color indexed="64" />
+      </bottom>
+      <diagonal />
+    </border>
+    <border>
+      <left style="medium">
+        <color indexed="64" />
+      </left>
+      <right style="thin">
+        <color indexed="64" />
+      </right>
+      <top style="medium">
+        <color indexed="64" />
+      </top>
+      <bottom style="thin">
+        <color indexed="64" />
+      </bottom>
+      <diagonal />
+    </border>
+    <border>
+      <left />
+      <right />
+      <top style="thick">
+        <color indexed="64" />
+      </top>
+      <bottom />
+      <diagonal />
+    </border>
+    <border>
+      <left />
+      <right />
+      <top />
+      <bottom style="thick">
+        <color indexed="64" />
+      </bottom>
+      <diagonal />
+    </border>
+    <border>
+      <left />
+      <right />
+      <top style="double">
+        <color indexed="64" />
+      </top>
+      <bottom />
+      <diagonal />
+    </border>
+    <border>
+      <left />
+      <right />
+      <top style="medium">
+        <color indexed="64" />
+      </top>
+      <bottom style="medium">
+        <color indexed="64" />
+      </bottom>
+      <diagonal />
+    </border>
+    <border>
+      <left />
+      <right style="medium">
+        <color indexed="64" />
+      </right>
+      <top style="medium">
+        <color indexed="64" />
+      </top>
+      <bottom style="medium">
+        <color indexed="64" />
+      </bottom>
+      <diagonal />
+    </border>
+  </borders>
+  <cellStyleXfs count="8">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" />
+    <xf numFmtId="0" fontId="25" fillId="0" borderId="0" />
+    <xf numFmtId="0" fontId="26" fillId="0" borderId="0" />
+    <xf numFmtId="0" fontId="27" fillId="0" borderId="0" />
+    <xf numFmtId="0" fontId="28" fillId="0" borderId="0" />
+    <xf numFmtId="0" fontId="29" fillId="0" borderId="0" />
+    <xf numFmtId="0" fontId="31" fillId="0" borderId="0" applyNumberFormat="0" applyFill="0" applyBorder="0" applyAlignment="0" applyProtection="0" />
+    <xf numFmtId="0" fontId="32" fillId="0" borderId="0" />
+  </cellStyleXfs>
+  <cellXfs count="90">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" />
+    <xf numFmtId="0" fontId="14" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="12" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="12" fillId="0" borderId="13" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="17" fillId="0" borderId="14" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" wrapText="1" />
+    </xf>
+    <xf numFmtId="0" fontId="17" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" wrapText="1" />
+    </xf>
+    <xf numFmtId="0" fontId="14" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="12" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="6" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="0" borderId="9" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="6" fillId="0" borderId="9" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="3" fontId="4" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="0" borderId="7" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="0" borderId="6" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="3" fillId="0" borderId="9" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="7" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" />
+    <xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center" />
+    </xf>
+    <xf numFmtId="164" fontId="4" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="10" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="10" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="10" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="11" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="15" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="16" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment vertical="center" />
+    </xf>
+    <xf numFmtId="164" fontId="13" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="13" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center" />
+    </xf>
+    <xf numFmtId="164" fontId="10" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="164" fontId="3" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="13" fillId="0" borderId="15" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="22" fillId="0" borderId="15" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="12" fillId="0" borderId="15" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="left" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="9" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="22" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment horizontal="right" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="0" borderId="16" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1">
+      <alignment vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="0" borderId="17" xfId="0" applyFont="1" applyBorder="1" />
+    <xf numFmtId="0" fontId="12" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment horizontal="left" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="13" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="165" fontId="4" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="166" fontId="4" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="30" fillId="0" borderId="0" xfId="5" applyFont="1" />
+    <xf numFmtId="0" fontId="31" fillId="0" borderId="0" xfId="6" applyFill="1" />
+    <xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" wrapText="1" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1">
+      <alignment horizontal="left" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="12" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1" applyProtection="1" />
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="right" vertical="center" wrapText="1" readingOrder="2" />
+    </xf>
+    <xf numFmtId="0" fontId="20" fillId="2" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2" />
+    </xf>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2" />
+    </xf>
+    <xf numFmtId="0" fontId="21" fillId="2" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2" />
+    </xf>
+    <xf numFmtId="164" fontId="21" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2" />
+    </xf>
+    <xf numFmtId="0" fontId="21" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2" />
+    </xf>
+    <xf numFmtId="165" fontId="1" fillId="2" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="11" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="12" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="12" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1" applyProtection="1">
+      <alignment vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="12" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="right" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="6" fillId="12" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="3" fillId="12" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="164" fontId="3" fillId="12" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="165" fontId="4" fillId="12" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="24" fillId="3" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="164" fontId="1" fillId="2" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1" />
+    <xf numFmtId="0" fontId="4" fillId="6" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="0" fillId="10" borderId="5" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="5" fillId="10" borderId="3" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="2" fillId="10" borderId="5" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="7" fillId="10" borderId="5" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="3" fontId="5" fillId="10" borderId="5" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="5" fillId="10" borderId="5" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="9" borderId="4" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="6" borderId="8" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="3" fontId="5" fillId="5" borderId="10" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="7" borderId="11" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="8" borderId="12" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="4" fillId="6" borderId="7" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="5" fillId="4" borderId="3" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="2" fillId="4" borderId="5" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="7" fillId="4" borderId="5" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="3" fontId="5" fillId="4" borderId="5" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="5" fillId="4" borderId="5" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="8" fillId="6" borderId="7" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1">
+      <alignment horizontal="center" vertical="center" />
+    </xf>
+    <xf numFmtId="0" fontId="30" fillId="0" borderId="0" xfId="5" applyFont="1" applyAlignment="1">
+      <alignment vertical="center" horizontal="right" wrapText="1" />
+    </xf>
+  </cellXfs>
+  <cellStyles count="8">
+    <cellStyle name="Hyperlink" xfId="6" builtinId="8" />
+    <cellStyle name="Normal" xfId="0" builtinId="0" />
+    <cellStyle name="Normal 2" xfId="1" xr:uid="{00000000-0005-0000-0000-000002000000}" />
+    <cellStyle name="Normal 3" xfId="2" xr:uid="{00000000-0005-0000-0000-000003000000}" />
+    <cellStyle name="Normal 4" xfId="3" xr:uid="{00000000-0005-0000-0000-000004000000}" />
+    <cellStyle name="Normal 5" xfId="4" xr:uid="{00000000-0005-0000-0000-000005000000}" />
+    <cellStyle name="Normal 6" xfId="5" xr:uid="{00000000-0005-0000-0000-000006000000}" />
+    <cellStyle name="Normal 7" xfId="7" xr:uid="{00000000-0005-0000-0000-000007000000}" />
+  </cellStyles>
+  <dxfs count="1">
+    <dxf>
+      <fill>
+        <patternFill patternType="solid">
+          <fgColor auto="1" />
+          <bgColor theme="9" tint="0.79998168889431442" />
+        </patternFill>
+      </fill>
+    </dxf>
+  </dxfs>
+  <tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16" />
+  <colors>
+    <mruColors>
+      <color rgb="FFFFFF47" />
+      <color rgb="FF33CCCC" />
+      <color rgb="FFC2F36B" />
+      <color rgb="FFFAA4F0" />
+    </mruColors>
+  </colors>
+  <extLst>
+    <ext uri="{EB79DEF2-80B8-43e5-95BD-54CBDDF9020C}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main">
+      <x14:slicerStyles defaultSlicerStyle="SlicerStyleLight1" />
+    </ext>
+    <ext uri="{9260A510-F301-46a8-8635-F512D64BE5F5}" xmlns:x15="http://schemas.microsoft.com/office/spreadsheetml/2010/11/main">
+      <x15:timelineStyles defaultTimelineStyle="TimeSlicerStyleLight1" />
+    </ext>
+  </extLst>
+</styleSheet>

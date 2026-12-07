@@ -6,11 +6,11 @@ namespace WooPanelInvoices;
 
 final class Workspace
 {
-    public const VERSION = '1.2.0';
+    public const VERSION = '1.3.0';
 
     public static function url(string $action, array $query = []): string
     {
-        return admin_url('admin-post.php') . '?'
+        return (defined('WOOPANEL_BUNDLED_MODULES') ? \WooPanel\Routes::panel() : admin_url('admin-post.php')) . '?'
             . http_build_query(['action' => $action] + $query, '', '&', PHP_QUERY_RFC3986);
     }
 

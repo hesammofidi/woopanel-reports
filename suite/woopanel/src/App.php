@@ -32,14 +32,7 @@ final class App
 
     private static function panelLogin(): bool
     {
-        $target = wp_validate_redirect(Hub::field($_POST, 'redirect_to', Hub::field($_GET, 'redirect_to')), '');
-        $parts = wp_parse_url($target);
-        if (!is_array($parts) || ($parts['path'] ?? '') !== self::scope()) {
-            return false;
-        }
-        parse_str($parts['query'] ?? '', $query);
-
-        return in_array($query['action'] ?? '', ['woopanel', 'woopanel_invoices', 'woopanel_reports'], true);
+        return Routes::loginRequest() || Routes::isPanelTarget(Hub::field($_POST, 'redirect_to', Hub::field($_GET, 'redirect_to')));
     }
 
     public static function head(): void
@@ -79,7 +72,8 @@ final class App
         }
         header('Content-Type: application/manifest+json; charset=utf-8');
         echo wp_json_encode([
-            'id' => Hub::url(), 'start_url' => Hub::home(), 'scope' => self::scope(),
+            'id' => add_query_arg('action', 'woopanel', admin_url('admin-post.php')),
+            'start_url' => Hub::home(), 'scope' => self::scope(),
             'name' => 'WooPanel', 'short_name' => 'WooPanel', 'lang' => 'fa', 'dir' => 'rtl',
             'display' => 'standalone', 'background_color' => '#f6f5fb', 'theme_color' => '#38216f',
             'icons' => array_map(static fn(int $size): array => [
@@ -92,6 +86,6 @@ final class App
 
     private static function scope(): string
     {
-        return (string) wp_parse_url(admin_url('admin-post.php'), PHP_URL_PATH);
+        return Routes::path();
     }
 }

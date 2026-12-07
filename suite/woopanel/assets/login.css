@@ -39,7 +39,7 @@
 .woopanel-login #loginform :is(input[type="text"], input[type="password"]) { max-width: 100%; }
 .woopanel-login .button-primary { background: var(--woo-purple); border-color: var(--woo-purple); }
 .woopanel-login .button-primary:hover, .woopanel-login .button-primary:focus { background: #503187; border-color: #503187; }
-.woopanel-login #backtoblog { display: none; }
+.woopanel-login :is(#backtoblog, #nav, .language-switcher) { display: none; }
 @media (max-width: 590px) {
     .woopanel-login #login { width: min(390px, calc(100% - 24px)); min-height: 0; margin-block-start: 18px; padding: 0 20px 20px; }
     .woopanel-login .woopanel-login-brand {

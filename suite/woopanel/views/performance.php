@@ -16,7 +16,7 @@ foreach ($best as &$product) {
 }
 unset($product);
 ?>
-<form class="filter-panel surface hub-performance-filters" method="get" action="<?= esc_url(admin_url('admin-post.php')) ?>">
+<form class="filter-panel surface hub-performance-filters" method="get" action="<?= esc_url(\WooPanel\Routes::panel()) ?>">
     <input type="hidden" name="action" value="woopanel">
     <input type="hidden" name="view" value="<?= $e($screen) ?>">
     <input type="hidden" name="period" value="range">

@@ -12,6 +12,16 @@ return [
     'expose-global-functions' => false,
     'patchers' => [
         static function (string $file, string $prefix, string $contents): string {
+            if (basename($file) === 'Tag.php') {
+                $unscoped = <<<'PHP'
+'Mpdf\Tag\\'
+PHP;
+                $scoped = <<<'PHP'
+__NAMESPACE__ . '\Tag\\'
+PHP;
+
+                return str_replace($unscoped, $scoped, $contents);
+            }
             $legacyFontConstants = ['_OTL_OLD_SPEC_COMPAT_2', '_TTF_MAC_HEADER', '_RECALC_PROFILE'];
             if (!in_array(basename($file), ['TTFontFile.php', 'OtlDump.php'], true)) {
                 return $contents;

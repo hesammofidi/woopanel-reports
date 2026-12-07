@@ -11,20 +11,20 @@ $fullAddress = implode('، ', array_filter(array_map(
 ?>
 <section class="invoice-page" dir="rtl">
     <div class="invoice-brand">
-        <div class="invoice-brand-title"><?= $e($invoice['title']) ?></div>
-        <div class="invoice-brand-subtitle"><?= $e($invoice['subtitle']) ?></div>
+        <div class="invoice-brand-title" dir="ltr"><?= $e($invoice['title']) ?></div>
+        <div class="invoice-brand-subtitle" dir="ltr"><?= $e($invoice['subtitle']) ?></div>
     </div>
     <div class="invoice-sender">
         <span>نام فرستنده: <?= $e($invoice['sender']) ?></span>
         <span>صندوق پستی: <?= $e($invoice['postbox']) ?></span>
     </div>
-    <table class="invoice-grid">
+    <table class="invoice-grid" dir="rtl">
         <colgroup><col width="17%"><col width="30%"><col width="23%"><col width="20%"><col width="10%"></colgroup>
         <tbody>
             <tr class="invoice-first-row">
-                <th>نام گیرنده:</th><td><?= $e(Text::name($address)) ?></td>
-                <th>تاریخ سفارش:</th><td class="invoice-strong"><?= $e(Text::date($order['date_utc'], $zone, false)) ?></td>
-                <td class="invoice-small"><?= $e($order['methods']) ?></td>
+                <th width="17%">نام گیرنده:</th><td width="30%"><?= $e(Text::name($address)) ?></td>
+                <th width="23%">تاریخ سفارش:</th><td width="20%" class="invoice-strong"><?= $e(Text::date($order['date_utc'], $zone, false)) ?></td>
+                <td width="10%" class="invoice-small"><?= $e($order['methods']) ?></td>
             </tr>
             <tr>
                 <th>شماره تماس:</th><td><?= $e($order['phone']) ?></td>
@@ -36,7 +36,7 @@ $fullAddress = implode('، ', array_filter(array_map(
             </tr>
             <tr><td colspan="5" class="invoice-address"><?= $e($fullAddress) ?></td></tr>
             <tr>
-                <th>سفارش:</th>
+                <th><?= !empty($continuation) ? 'ادامهٔ سفارش:' : 'سفارش:' ?></th>
                 <td colspan="4" class="invoice-items <?= count($order['lines']) > 3 ? 'invoice-items-many' : '' ?>">
                     <?php foreach ($order['lines'] as $line): ?>
                         <div><?= $e(Text::line($line)) ?></div>

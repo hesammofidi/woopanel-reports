@@ -8,7 +8,7 @@ use WooPanelInvoices\View;
 
 final readonly class Hub
 {
-    public const VERSION = '2.3.0';
+    public const VERSION = '2.4.0';
     private const MODULES = 'woopanel_modules';
     public const LABELS = ['orders' => 'سفارش‌ها و چاپ فاکتور', 'reports' => 'گزارش‌های فروش', 'sales' => 'پنل فروشندگان و ثبت سفارش'];
 
@@ -19,6 +19,7 @@ final readonly class Hub
     public function register(): void
     {
         Access::register();
+        Routes::register();
         App::register();
         if (class_exists(\WooCommerce::class)) {
             (new GatewayDiscount())->register();
@@ -74,10 +75,8 @@ final readonly class Hub
             'performance' => self::performanceAllowed(),
             default => self::allowed(),
         };
-        Access::authorize(self::url($screen), $authorized);
-        if ($screen === '') {
-            $this->open();
-        }
+        Access::authorize($screen === '' ? self::home() : self::url($screen), $authorized);
+        $screen = $screen === '' ? 'overview' : $screen;
         if (!in_array($screen, ['overview', 'performance', 'modules', 'users', 'new', 'lookup'], true)) {
             wp_die('این صفحه پیدا نشد.', '', ['response' => 404]);
         }
@@ -161,7 +160,7 @@ final readonly class Hub
 
     public static function home(): string
     {
-        return self::url('overview');
+        return Routes::panel();
     }
 
     public static function ordersUrl(): string
@@ -181,7 +180,7 @@ final readonly class Hub
 
     public static function url(string $view = '', string $action = 'woopanel'): string
     {
-        return add_query_arg(array_filter(['action' => $action, 'view' => $view]), admin_url('admin-post.php'));
+        return add_query_arg(array_filter(['action' => $action, 'view' => $view]), Routes::panel());
     }
 
     public static function navigation(): array
