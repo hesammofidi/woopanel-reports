@@ -159,6 +159,7 @@ final class WooRepository
             'phone' => $phone !== '' ? $phone : $order->get_billing_phone(),
             'email' => $order->get_billing_email(),
             'shipping_cost' => (float) $order->get_shipping_total() + (float) $order->get_shipping_tax(),
+            'paid' => $order->is_paid(),
             'status' => 'wc-' . $order->get_status(), 'date_utc' => $date ? gmdate('Y-m-d H:i:s', $date->getTimestamp()) : '',
             'total' => $order->get_total('edit'), 'lines' => $lines, 'note' => $order->get_customer_note('edit'),
             'channel' => $channel, 'owner' => $owner ? $owner->display_name : ($ownerId > 0 ? '#' . $ownerId : ''),

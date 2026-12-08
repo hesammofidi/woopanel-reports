@@ -68,7 +68,10 @@ final class OrderWorkbook
 
     private static function sheet(array $orders, DateTimeZone $zone): string
     {
-        $lastRow = count($orders) + 1;
+        $lastRow = 1;
+        foreach ($orders as $order) {
+            $lastRow += max(1, count($order['lines']));
+        }
         $xml = '<worksheet xmlns="' . self::NS . '"><dimension ref="A1:Q' . $lastRow . '"/>'
             . '<sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
             . '<sheetFormatPr defaultRowHeight="30"/><cols>';
@@ -77,17 +80,23 @@ final class OrderWorkbook
             $xml .= '<col min="' . $column . '" max="' . $column . '" width="' . $width . '" customWidth="1"/>';
         }
         $xml .= '</cols><sheetData>' . self::row(1, self::HEADERS, self::HEADER_STYLES);
-        foreach (array_values($orders) as $index => $order) {
+        $row = 2;
+        foreach ($orders as $order) {
             $recipient = $order['recipient'];
-            $shipping = (float) $order['shipping_cost'];
-            $xml .= self::row($index + 2, [
-                '', $index + 1, implode("\n", array_map(Text::line(...), $order['lines'])), Text::name($recipient),
-                self::join($recipient['state'] ?? '', $recipient['city'] ?? ''),
-                self::join($recipient['address_1'] ?? '', $recipient['address_2'] ?? ''),
+            $number = (string) $order['number'];
+            $shipping = $order['shipping_cost'];
+            $items = array_map(Text::line(...), $order['lines']) ?: [''];
+            $cells = [
+                '', $number, '', Text::name($recipient), $recipient['state'] ?? '',
+                self::join($recipient['city'] ?? '', $recipient['address_1'] ?? '', $recipient['address_2'] ?? ''),
                 $order['email'], $order['phone'], $recipient['postcode'] ?? '', $order['note'],
-                (float) wc_format_decimal((float) $order['total'] - $shipping, wc_get_price_decimals()),
-                $shipping, Text::date($order['date_utc'], $zone, false), '', '', '', '',
-            ], [45, 45, 89, 45, 45, 89, 45, 45, 45, 89, 45, 44, 9, 45, 45, 45, 45]);
+                (float) wc_format_decimal((float) $order['total'] - $shipping, wc_get_price_decimals()) / 1000,
+                $shipping > 0 && $order['paid'], Text::date($order['date_utc'], $zone, false), $number, '', '', '',
+            ];
+            foreach ($items as $item) {
+                $cells[2] = $item;
+                $xml .= self::row($row++, $cells, [45, 45, 89, 45, 45, 89, 45, 45, 45, 89, 45, 44, 9, 45, 45, 45, 45]);
+            }
         }
 
         return $xml . '</sheetData><autoFilter ref="A1:Q' . $lastRow . '"/></worksheet>';
@@ -104,10 +113,12 @@ final class OrderWorkbook
         foreach ($cells as $index => $value) {
             $ref = chr(65 + $index) . $number;
             $row .= '<c r="' . $ref . '" s="' . $styles[$index] . '"';
-            $row .= is_int($value) || is_float($value)
-                ? '><v>' . $value . '</v></c>'
-                : ' t="inlineStr"><is><t xml:space="preserve">'
-                    . htmlspecialchars($value, ENT_XML1 | ENT_SUBSTITUTE | ENT_DISALLOWED, 'UTF-8') . '</t></is></c>';
+            $row .= match (true) {
+                is_bool($value) => ' t="b"><v>' . (int) $value . '</v></c>',
+                is_int($value), is_float($value) => '><v>' . $value . '</v></c>',
+                default => ' t="inlineStr"><is><t xml:space="preserve">'
+                    . htmlspecialchars($value, ENT_XML1 | ENT_SUBSTITUTE | ENT_DISALLOWED, 'UTF-8') . '</t></is></c>',
+            };
         }
 
         return $row . '</row>';

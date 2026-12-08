@@ -1,17 +1,16 @@
 body { direction: rtl; font-family: vazir; font-size: 10pt; color: #000; }
-.invoice-page { direction: rtl; }
-.invoice-brand { text-align: center; padding-top: 2mm; padding-bottom: 4mm; }
-.invoice-brand-title { direction: ltr; font-family: dejavusans; font-weight: bold; font-size: 22pt; }
-.invoice-brand-subtitle { direction: ltr; font-family: dejavusans; font-size: 9pt; }
-.invoice-sender {
-    border-top: 0.6mm solid #000; padding-top: 2mm; padding-bottom: 2mm;
-    font-weight: bold; font-size: 10pt;
-}
-.invoice-grid { border-collapse: collapse; width: 100%; direction: rtl; font-size: 10pt; }
-.invoice-grid th, .invoice-grid td { padding: 1.4mm 1mm; text-align: right; vertical-align: middle; }
-.invoice-grid th { font-weight: bold; }
-.invoice-first-row th, .invoice-first-row td { border-top: 0.6mm double #000; }
-.invoice-grid .invoice-strong { font-weight: bold; }
-.invoice-grid .invoice-small, .invoice-grid .invoice-items-many { font-size: 8.5pt; }
-.invoice-grid .invoice-items, .invoice-grid .invoice-note { vertical-align: top; }
-.invoice-grid .invoice-address { border-bottom: 0.25mm solid #000; }
+.print-sheet { width: 100%; direction: rtl; border-collapse: collapse; }
+.print-sheet th, .print-sheet td { text-align: right; vertical-align: middle; }
+.print-sheet .print-brand { text-align: center; height: 24mm; padding: 1mm 0 3mm; }
+.print-brand-title { direction: ltr; font-family: dejavusans; font-size: 24pt; font-weight: bold; }
+.print-brand-subtitle { direction: ltr; font-family: dejavusans; font-size: 10.5pt; padding-top: 1mm; }
+.print-sheet .print-sender { height: 11mm; border-top: 0.65mm solid #000; padding: 1mm; font-size: 11pt; }
+.print-sheet .print-rule-space, .print-sheet .print-double-rule { height: 1mm; line-height: 0; padding: 0; }
+.print-sheet .print-double-rule { border-top: 0.2mm solid #000; border-bottom: 0.2mm solid #000; }
+.print-sheet .print-detail { height: 7mm; padding: 0.6mm 1mm; }
+.print-sheet .print-paired-label { text-align: left; }
+.print-sheet .print-emphasis { font-weight: bold; }
+.print-sheet .print-shipping { font-size: 8pt; }
+.print-sheet .print-address { height: 8mm; padding: 1mm; }
+.print-sheet .print-item-label, .print-sheet .print-item, .print-sheet .print-note { padding: 0.45mm 1mm; vertical-align: top; }
+.print-sheet .print-note { font-size: 9pt; }

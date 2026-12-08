@@ -38,7 +38,7 @@ final class InvoicePdf
             $pdf->WriteHTML(file_get_contents($root . '/views/invoice-pdf.css'), HTMLParserMode::HEADER_CSS);
             $started = false;
             foreach ($data['orders'] as $order) {
-                foreach (array_chunk($order['lines'], 7) ?: [[]] as $index => $lines) {
+                foreach (array_chunk($order['lines'], 4) ?: [[]] as $index => $lines) {
                     if ($started) {
                         $pdf->AddPage();
                     }
@@ -48,7 +48,7 @@ final class InvoicePdf
                     if ($index > 0) {
                         $label['note'] = '';
                     }
-                    $pdf->WriteHTML($view->render('invoice-label',
+                    $pdf->WriteHTML($view->render('invoice-print',
                         [...$data, 'order' => $label, 'continuation' => $index > 0], false), HTMLParserMode::HTML_BODY);
                 }
             }
