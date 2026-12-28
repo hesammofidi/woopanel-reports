@@ -27,7 +27,7 @@ final class WorkbookUpdate
     }
 
     public static function download(string $source, array $upload, WooRepository $woo, DateTimeZone $zone,
-        int $from = 0, bool $print = false, bool $preview = false): array
+        int $from = 0, bool $print = false): array
     {
         global $wpdb;
         $lock = hash('sha256', $wpdb->options . self::OPTION);
@@ -55,10 +55,7 @@ final class WorkbookUpdate
             }
             $ids = [];
             $range = '';
-            $output = self::append($input, $woo, $zone, $from, $print, $ids, $range, $preview);
-            if ($preview) {
-                return ['file' => $input, 'ids' => $ids, 'range' => ''];
-            }
+            $output = self::append($input, $woo, $zone, $from, $print, $ids, $range);
             if (strlen($output) > self::LIMIT) {
                 throw new RuntimeException('حجم فایل نهایی از ۱۰ مگابایت بیشتر است.');
             }
@@ -74,7 +71,7 @@ final class WorkbookUpdate
     }
 
     public static function append(string $input, WooRepository $woo, DateTimeZone $zone, int $from = 0,
-        bool $print = false, array &$ids = [], string &$range = '', bool $preview = false): string
+        bool $print = false, array &$ids = [], string &$range = ''): string
     {
         $file = tempnam(sys_get_temp_dir(), 'woopanel-update-');
         if ($file === false) {
@@ -108,17 +105,16 @@ final class WorkbookUpdate
                 $orders = [];
                 $numbers = [];
                 foreach ($woo->processingFrom($first) as $order) {
+                    $key = (int) Text::digits((string) $order['number']);
+                    if (isset($existingNumbers[$key])) {
+                        continue;
+                    }
+                    $orders[] = $order;
+                    $numbers[] = $key;
+                    $existingNumbers[$key] = true;
                     if ($print) {
                         $ids[] = $order['id'];
                     }
-                    $key = (int) Text::digits((string) $order['number']);
-                    if (!$preview && !isset($existingNumbers[$key])) {
-                        $orders[] = $order;
-                        $numbers[] = $key;
-                    }
-                }
-                if ($preview) {
-                    return $input;
                 }
                 if ($numbers !== []) {
                     $range = min($numbers) . '-' . max($numbers);

@@ -67,10 +67,26 @@
             <label><input type="checkbox" name="excel" value="1" checked> اکسل</label>
             <label><input type="checkbox" name="print_invoices" value="1"> چاپ فاکتور (PDF)</label>
         </div>
-        <label>از سفارش
+        <div class="output-types" data-print-filter hidden>
+            <label><input type="radio" name="print_filter" value="order" checked> از شمارهٔ سفارش</label>
+            <label><input type="radio" name="print_filter" value="date"> بازهٔ تاریخ شمسی</label>
+        </div>
+        <label data-order-start>از سفارش
             <input class="form-control" name="order_from" dir="ltr" inputmode="numeric" maxlength="19" placeholder="شمارهٔ سفارش">
         </label>
-        <p>فقط سفارش‌های در حال انجام از شمارهٔ واردشده به بعد انتخاب می‌شوند. اگر این فیلد خالی باشد، شروع از بعدِ آخرین سفارش اکسل است.</p>
+        <div class="output-types" data-print-dates hidden>
+            <?php foreach (['print_from' => 'از تاریخ', 'print_to' => 'تا تاریخ'] as $name => $label): ?>
+                <?php if ($channels !== []): ?>
+                    <?= $this->render('date-field', ['name' => $name, 'label' => $label, 'value' => '',
+                        'today' => $today, 'optional' => true, 'dateOnly' => true], false) ?>
+                <?php else: ?>
+                    <label><?= $e($label) ?><input class="form-control" name="<?= $e($name) ?>" dir="ltr" placeholder="۱۴۰۵/۰۹/۰۱"></label>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </div>
+        <p data-excel-note>اگر شماره را خالی بگذارید، از بعدِ آخرین سفارش اکسل شروع می‌شود.</p>
+        <p data-print-only-note hidden>برای چاپ، شمارهٔ شروع یا هر دو تاریخ را وارد کنید. فقط سفارش‌های در حال انجام چاپ می‌شوند.</p>
+        <p data-combined-note hidden>فقط سفارش‌هایی که به اکسل اضافه می‌شوند چاپ خواهند شد.</p>
         <p data-print-note hidden>برای دریافت PDF، در پنجرهٔ چاپ مرورگر «ذخیره به‌صورت PDF» را انتخاب کنید.</p>
         <div data-workbook-options <?= $hasWorkbook ? '' : 'hidden' ?>>
             <label><input type="radio" name="source" value="latest" <?= $hasWorkbook ? 'checked' : 'disabled' ?>> استفاده از آخرین اکسل ذخیره‌شده</label>

@@ -10,18 +10,33 @@ if (workbook) {
     const file = workbook.elements.workbook;
     const options = workbook.querySelector('[data-workbook-options]');
     const status = workbook.querySelector('[data-workbook-status]');
-    const button = workbook.querySelector('button');
+    const button = workbook.querySelector('button[type="submit"]');
     const excel = workbook.elements.excel;
     const print = workbook.elements.print_invoices;
     const saved = dialog.querySelector('[data-workbook-saved]');
     const printNote = workbook.querySelector('[data-print-note]');
+    const printFilter = workbook.querySelector('[data-print-filter]');
+    const dates = workbook.querySelector('[data-print-dates]');
+    const start = workbook.elements.order_from;
     const excelUrl = workbook.action;
     let busy = false;
     const updateSource = () => {
         const upload = excel.checked && workbook.elements.source.value === 'upload';
         options.hidden = !excel.checked || saved.hidden;
         printNote.hidden = !print.checked;
-        workbook.elements.order_from.required = !excel.checked && saved.hidden;
+        const printOnly = !excel.checked && print.checked;
+        const byDate = printOnly && workbook.elements.print_filter.value === 'date';
+        printFilter.hidden = !printOnly;
+        dates.hidden = !byDate;
+        workbook.querySelector('[data-order-start]').hidden = start.disabled = byDate;
+        start.required = printOnly && !byDate;
+        for (const input of [workbook.elements.print_from, workbook.elements.print_to]) {
+            input.disabled = !byDate;
+            input.required = byDate;
+        }
+        workbook.querySelector('[data-excel-note]').hidden = !excel.checked;
+        workbook.querySelector('[data-print-only-note]').hidden = !printOnly;
+        workbook.querySelector('[data-combined-note]').hidden = !(excel.checked && print.checked);
         workbook.action = excel.checked ? excelUrl : workbook.dataset.printUrl;
         button.disabled = busy || (!excel.checked && !print.checked);
         field.hidden = file.disabled = !upload;
@@ -66,7 +81,7 @@ if (workbook) {
             if (printRequested) {
                 const batch = response.headers.get('X-WooPanel-Print-Batch');
                 if (!batch) {
-                    status.textContent = 'اکسل دریافت شد. سفارشی برای چاپ در این بازه وجود ندارد.';
+                    status.textContent = 'اکسل دریافت شد. سفارش جدیدی برای چاپ به فایل اضافه نشد.';
                     return;
                 }
                 const form = document.createElement('form');

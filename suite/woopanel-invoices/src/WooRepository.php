@@ -63,10 +63,14 @@ final class WooRepository
         return [$found, $total];
     }
 
-    public function processingFrom(int $first): iterable
+    public function processingFrom(int $first, string $dateRange = ''): iterable
     {
-        $ids = wc_get_orders(['type' => 'shop_order', 'status' => 'wc-processing', 'return' => 'ids',
-            'orderby' => 'ID', 'order' => 'ASC', 'limit' => -1]);
+        $args = ['type' => 'shop_order', 'status' => 'wc-processing', 'return' => 'ids',
+            'orderby' => 'ID', 'order' => 'ASC', 'limit' => -1];
+        if ($dateRange !== '') {
+            $args['date_created'] = $dateRange;
+        }
+        $ids = wc_get_orders($args);
         $customNumbers = has_filter('woocommerce_order_number');
         foreach ($ids as $id) {
             if (!$customNumbers && (int) $id < $first) {
@@ -74,7 +78,7 @@ final class WooRepository
             }
             $order = wc_get_order($id);
             if ($order instanceof WC_Order && $order->has_status('processing')
-                && (int) Text::digits((string) $order->get_order_number()) >= $first) {
+                && ($first === 0 || (int) Text::digits((string) $order->get_order_number()) >= $first)) {
                 yield $this->mapOrder($order);
             }
         }

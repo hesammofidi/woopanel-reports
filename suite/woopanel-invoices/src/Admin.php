@@ -208,12 +208,25 @@ final readonly class Admin
             delete_transient($key);
             return $woo->orders($ids);
         }
-        $from = $this->orderFrom();
-        if ($from > 0) {
-            return iterator_to_array($woo->processingFrom($from), false);
+        $filter = self::field($_POST, 'print_filter', 'order');
+        if ($filter === 'date') {
+            $from = trim(self::field($_POST, 'print_from'));
+            $to = trim(self::field($_POST, 'print_to'));
+            if ($from === '' || $to === '') {
+                throw new \InvalidArgumentException('برای چاپ، تاریخ شروع و پایان را وارد کنید.');
+            }
+            $start = Text::parseDate($from . ' 00:00', $zone)->getTimestamp();
+            $end = Text::parseDate($to . ' 23:59', $zone)->getTimestamp() + 59;
+            if ($start > $end) {
+                throw new \InvalidArgumentException('تاریخ شروع نباید بعد از تاریخ پایان باشد.');
+            }
+            return iterator_to_array($woo->processingFrom(0, "$start...$end"), false);
         }
-        $export = WorkbookUpdate::download('latest', [], $woo, $zone, 0, true, true);
-        return $woo->orders($export['ids']);
+        $from = $this->orderFrom();
+        if ($filter !== 'order' || $from === 0) {
+            throw new \InvalidArgumentException('برای چاپ فاکتور، شمارهٔ شروع سفارش یا بازهٔ تاریخ را وارد کنید.');
+        }
+        return iterator_to_array($woo->processingFrom($from), false);
     }
 
     private function selectedOrders(string $route, array $source, WooRepository $woo): array
