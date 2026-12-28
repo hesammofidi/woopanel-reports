@@ -81,6 +81,16 @@ final readonly class Admin
         $today = substr($startOfDay, 0, 10);
         $from = self::field('from', $route === 'products' ? substr($today, 0, 8) . '01 00:00' : $startOfDay);
         $to = self::field('to', $today . ' 23:59');
+        $orderFrom = $route === 'products' ? trim(Text::digits(self::field('order_from'))) : '';
+        $orderTo = $route === 'products' ? trim(Text::digits(self::field('order_to'))) : '';
+        if ($orderTo !== '' && $orderFrom === '') {
+            $from = self::field('from');
+            $to = self::field('to');
+        }
+        $export = $route === 'products' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['export_products']);
+        if ($export) {
+            check_admin_referer('woopanel_export_products');
+        }
         $sort = self::field('sort', 'quantity');
         $channels = defined('WOOPANEL_BUNDLED_MODULES') ? \WooPanel\Orders::CHANNELS : [];
         $channel = self::field('channel');
@@ -98,10 +108,27 @@ final readonly class Admin
         $pagination = [];
         $dateError = '';
         try {
-            $start = Text::parseDate($from, $zone);
-            $end = Text::parseDate($to, $zone);
-            if ($start >= $end) {
-                throw new \InvalidArgumentException('تاریخ و ساعت پایان باید بعد از شروع باشد.');
+            foreach ([$orderFrom, $orderTo] as $number) {
+                if ($number !== '' && (!ctype_digit($number) || (int) $number <= 0
+                    || (string) (int) $number !== ltrim($number, '0'))) {
+                    throw new \InvalidArgumentException('شمارهٔ سفارش باید یک عدد صحیح مثبت باشد.');
+                }
+            }
+            if ($orderFrom !== '' && $orderTo !== '' && (int) $orderFrom > (int) $orderTo) {
+                throw new \InvalidArgumentException('شمارهٔ «از سفارش» نباید بیشتر از «تا سفارش» باشد.');
+            }
+            $start = $end = '';
+            if ($orderFrom === '') {
+                if (trim($from) === '' || trim($to) === '') {
+                    throw new \InvalidArgumentException('بدون «از سفارش»، هر دو تاریخ شروع و پایان الزامی هستند.');
+                }
+                $first = Text::parseDate($from, $zone);
+                $last = Text::parseDate($to, $zone);
+                if ($first >= $last) {
+                    throw new \InvalidArgumentException('تاریخ و ساعت پایان باید بعد از شروع باشد.');
+                }
+                $start = $first->format('Y-m-d H:i:s');
+                $end = $last->modify('+1 minute')->format('Y-m-d H:i:s');
             }
         } catch (\InvalidArgumentException $error) {
             status_header(422);
@@ -109,27 +136,24 @@ final readonly class Admin
         }
         if ($dateError === '') {
             $reports = new Reports($woo, $statuses);
-            $start = $start->format('Y-m-d H:i:s');
-            $end = $end->modify('+1 minute')->format('Y-m-d H:i:s');
             if ($route === 'sales') {
                 $result = $reports->sales($start, $end, $selected);
                 $options = $result['methods'] + $options;
             } else {
-                $products = $reports->products($start, $end, array_map('intval', $selected), $sort);
+                $products = $reports->products($start, $end, array_map('intval', $selected), $sort, (int) $orderFrom, (int) $orderTo);
                 $rows = $products['rows'];
+                if ($export) {
+                    ProductWorkbook::download($rows, $zone, $sort === 'product' ? $products['totals'] : []);
+                }
                 $size = 25;
                 $total = count($rows);
                 $pages = max(1, (int) ceil($total / $size));
                 $page = max(1, min($pages, (int) self::field('p', '1')));
                 $offset = ($page - 1) * $size;
-                $quantities = [];
-                foreach ($rows as $row) {
-                    $group = $row['product_group'];
-                    $quantities[$group] = ($quantities[$group] ?? 0) + $row['qty'];
-                }
+                $quantities = $products['totals'];
                 $units = array_sum($quantities);
                 $links = ['view' => $route, 'from' => $from, 'to' => $to, 'sort' => $sort,
-                    'channel' => $channel, 'filter' => $selected];
+                    'channel' => $channel, 'filter' => $selected, 'order_from' => $orderFrom, 'order_to' => $orderTo];
                 $pagination = compact('size', 'total', 'page', 'pages', 'offset', 'units', 'quantities', 'links');
                 $result = array_slice($rows, $offset, $size);
                 $largeImages = $woo->images(array_column($result, 'image_id'), 'large');
@@ -151,7 +175,8 @@ final readonly class Admin
 
         $view = new View($this->root, $this->assets . 'assets/');
         echo $view->render('report', compact('route', 'title', 'zone', 'today', 'from', 'to', 'sort',
-            'statuses', 'currency', 'options', 'selected', 'result', 'dateError', 'channels', 'channel', 'pagination'));
+            'statuses', 'currency', 'options', 'selected', 'result', 'dateError', 'channels', 'channel', 'pagination',
+            'orderFrom', 'orderTo'));
         exit;
     }
 

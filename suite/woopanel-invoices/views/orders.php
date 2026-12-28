@@ -53,13 +53,28 @@
 </form>
 <section class="surface table-panel" aria-label="فهرست سفارش‌ها">
 <?php if (!$seller): ?>
+<details class="workbook-export">
+    <summary class="btn btn-sm btn-light">دانلود اکسل</summary>
+    <form method="post" enctype="multipart/form-data" action="<?= $e($url(['view' => 'xlsx'])) ?>" data-workbook>
+        <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
+        <p>سفارش‌های در حال انجام بعد از آخرین شمارهٔ ستون B به فایل اضافه می‌شوند.</p>
+        <div data-workbook-options <?= $hasWorkbook ? '' : 'hidden' ?>>
+            <label><input type="radio" name="source" value="latest" <?= $hasWorkbook ? 'checked' : 'disabled' ?>> استفاده از آخرین اکسل ذخیره‌شده</label>
+            <label><input type="radio" name="source" value="upload" <?= $hasWorkbook ? '' : 'checked' ?>> بارگذاری فایل جدید</label>
+        </div>
+        <label data-workbook-file <?= $hasWorkbook ? 'hidden' : '' ?>>فایل سفارش‌ها با پسوند xlsx
+            <input class="form-control" type="file" name="workbook" accept=".xlsx" <?= $hasWorkbook ? 'disabled' : 'required' ?>>
+        </label>
+        <button class="btn btn-primary" type="submit">به‌روزرسانی و دانلود اکسل</button>
+        <p role="status" data-workbook-status></p>
+    </form>
+</details>
 <form method="post" action="<?= $e($url(['view' => 'invoice'])) ?>" data-selection>
     <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
     <div class="table-toolbar">
         <span class="selection-chip" aria-live="polite"><b data-count>0</b> انتخاب‌شده</span>
         <button class="btn btn-sm btn-primary" data-selected disabled>نمایش فاکتورها</button>
         <button class="btn btn-sm btn-light" formaction="<?= $e($url(['view' => 'pdf'])) ?>" data-selected disabled>دانلود PDF</button>
-        <button class="btn btn-sm btn-light" formaction="<?= $e($url(['view' => 'xlsx'])) ?>" data-selected disabled>دانلود اکسل</button>
         <button class="btn btn-sm btn-outline-success" formaction="<?= $e($url(['view' => 'mark'])) ?>" data-selected disabled>علامت چاپ شده</button>
         <button class="btn btn-sm btn-outline-danger" formaction="<?= $e($url(['view' => 'unmark'])) ?>" data-selected disabled>حذف علامت چاپ</button>
         <button type="button" class="btn btn-sm btn-link" data-clear data-selected disabled>لغو انتخاب</button>
@@ -130,17 +145,17 @@ $pages = array_unique([1, ...range(max(1, $near - 2), min($lastPage, $near + 2))
 <nav class="table-pagination" aria-label="صفحه‌بندی سفارش‌ها">
     <span><?= $orders === [] ? '۰ سفارش در این صفحه' : $money(($page - 1) * $size + 1) . ' تا ' . $money(min($total, $page * $size)) . ' از ' . $money($total) . ' سفارش' ?></span>
     <div class="page-links">
-        <?php if ($page > 1): ?><a href="<?= $e($url($filters + ['page' => min($lastPage, $page - 1)])) ?>">قبلی</a><?php endif; ?>
+        <?php if ($page > 1): ?><a href="<?= $e($url($filters + ['order_page' => min($lastPage, $page - 1)])) ?>">قبلی</a><?php endif; ?>
         <?php $previous = 0; foreach ($pages as $index): ?>
             <?php if ($previous && $index - $previous > 1): ?><span aria-hidden="true">…</span><?php endif; ?>
             <?php if ($index === $page): ?>
                 <span aria-current="page"><?= $index ?></span>
             <?php else: ?>
-                <a aria-label="صفحهٔ <?= $index ?>" href="<?= $e($url($filters + ['page' => $index])) ?>"><?= $index ?></a>
+                <a aria-label="صفحهٔ <?= $index ?>" href="<?= $e($url($filters + ['order_page' => $index])) ?>"><?= $index ?></a>
             <?php endif; ?>
             <?php $previous = $index; ?>
         <?php endforeach; ?>
-        <?php if ($page < $lastPage): ?><a href="<?= $e($url($filters + ['page' => $page + 1])) ?>">بعدی</a><?php endif; ?>
+        <?php if ($page < $lastPage): ?><a href="<?= $e($url($filters + ['order_page' => $page + 1])) ?>">بعدی</a><?php endif; ?>
     </div>
 </nav>
 </section>

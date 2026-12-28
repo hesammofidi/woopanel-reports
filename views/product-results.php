@@ -8,6 +8,12 @@
     <header class="panel-heading result-heading">
         <h2 class="panel-title" id="products-title">جزئیات فروش محصولات</h2>
         <span class="result-count"><?= $e($money($units)) ?> قلم فروخته‌شده</span>
+        <?php if ($total > 0): ?>
+            <form method="post" action="<?= $e($url($links)) ?>" data-download>
+                <input type="hidden" name="_wpnonce" value="<?= $e(wp_create_nonce('woopanel_export_products')) ?>">
+                <button class="btn btn-sm btn-primary" name="export_products" value="1">دانلود اکسل گزارش</button>
+            </form>
+        <?php endif; ?>
     </header>
 <div class="table-responsive">
     <table class="table dashboard-table align-middle product-report-table">

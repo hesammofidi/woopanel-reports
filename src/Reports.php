@@ -68,13 +68,13 @@ final readonly class Reports
         return ['totals' => $totals, 'orders' => $orders, 'quantity' => $quantity, 'gateways' => $gateways, 'methods' => $availableMethods];
     }
 
-    public function products(string $from, string $to, array $selected, string $sort): array
+    public function products(string $from, string $to, array $selected, string $sort, int $orderFrom = 0, int $orderTo = 0): array
     {
         $groups = $ids = [];
         $historicalNames = [];
         $latestNames = [];
         $selected = array_fill_keys($selected, true);
-        foreach ($this->woo->reportBatches($from, $to, $this->statuses, true) as $batch) {
+        foreach ($this->woo->reportBatches($from, $to, $this->statuses, true, $orderFrom, $orderTo) as $batch) {
             foreach ($batch as $order) {
                 foreach ($order['lines'] as $line) {
                     $productId = $line['product'];
@@ -113,12 +113,18 @@ final readonly class Reports
             $group['image'] = $images[$group['image_id']] ?? '';
         }
         unset($group);
+        $totals = [];
+        foreach ($groups as $group) {
+            $key = $group['product_group'];
+            $totals[$key] = ($totals[$key] ?? 0) + $group['qty'];
+        }
         usort($groups, static fn(array $a, array $b): int => match ($sort) {
             'date' => [$b['date'], $b['qty']] <=> [$a['date'], $a['qty']],
-            'product' => [$a['name'], $a['product_group'], -$a['qty']] <=> [$b['name'], $b['product_group'], -$b['qty']],
+            'product' => [-$totals[$a['product_group']], $a['name'], $a['product_group'], -$a['qty'], $a['variation']]
+                <=> [-$totals[$b['product_group']], $b['name'], $b['product_group'], -$b['qty'], $b['variation']],
             default => [$b['qty'], $b['date']] <=> [$a['qty'], $a['date']],
         });
 
-        return ['rows' => $groups, 'names' => $historicalNames];
+        return ['rows' => $groups, 'names' => $historicalNames, 'totals' => $totals];
     }
 }

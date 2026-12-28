@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WooPanel
  * Description: ثبت سفارش، چاپ و گزارش فروش چندکانالهٔ ووکامرس
- * Version: 2.4.2
+ * Version: 2.5.0
  * Requires at least: 6.5
  * Requires PHP: 8.2
  * Requires Plugins: woocommerce

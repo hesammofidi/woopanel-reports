@@ -19,10 +19,18 @@
     <form method="get" class="filter-panel">
         <input type="hidden" name="action" value="<?= $e(\WooPanelReports\Admin::ACTION) ?>">
         <input type="hidden" name="view" value="<?= $e($route) ?>">
-        <?= $this->render('date-field', ['name' => 'from', 'label' => 'از تاریخ و ساعت', 'value' => $from, 'today' => $today], false) ?>
-        <?= $this->render('date-field', ['name' => 'to', 'label' => 'تا تاریخ و ساعت', 'value' => $to, 'today' => $today], false) ?>
+        <?php if ($route === 'products'): ?>
+            <label>از سفارش
+                <input class="form-control" name="order_from" dir="ltr" inputmode="numeric" maxlength="19" value="<?= $e($orderFrom) ?>">
+            </label>
+            <label>تا سفارش
+                <input class="form-control" name="order_to" dir="ltr" inputmode="numeric" maxlength="19" value="<?= $e($orderTo) ?>">
+            </label>
+        <?php endif; ?>
+        <?= $this->render('date-field', ['name' => 'from', 'label' => 'از تاریخ و ساعت', 'value' => $from, 'today' => $today, 'optional' => $orderFrom !== ''], false) ?>
+        <?= $this->render('date-field', ['name' => 'to', 'label' => 'تا تاریخ و ساعت', 'value' => $to, 'today' => $today, 'optional' => $orderFrom !== ''], false) ?>
         <?php if ($channels !== []): ?>
-            <label>نوع خرید<select class="form-select" name="channel">
+            <label><?= $route === 'products' ? 'کانال فروش' : 'نوع خرید' ?><select class="form-select" name="channel">
                 <option value="">همهٔ کانال‌ها</option>
                 <?php foreach ($channels as $id => $label): ?>
                     <option value="<?= $e($id) ?>" <?= $id === $channel ? 'selected' : '' ?>><?= $e($label) ?></option>

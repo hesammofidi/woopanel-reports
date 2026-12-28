@@ -8,7 +8,7 @@ use WooPanelInvoices\View;
 
 final readonly class Hub
 {
-    public const VERSION = '2.4.2';
+    public const VERSION = '2.5.0';
     private const MODULES = 'woopanel_modules';
     public const LABELS = ['orders' => 'سفارش‌ها و چاپ فاکتور', 'reports' => 'گزارش‌های فروش', 'sales' => 'پنل فروشندگان و ثبت سفارش'];
 

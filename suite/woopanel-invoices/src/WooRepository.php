@@ -22,7 +22,18 @@ final class WooRepository
         $phone = preg_match('/^\+?[\d\s()\-]+$/D', $term) ? self::phoneDigits($term) : '';
         if ($tokens === [] && ($printed === '' || ($printed === 'no' && $printedIds === []))) {
             $result = wc_get_orders($args + ['limit' => $size, 'paged' => $page, 'paginate' => true]);
-            return [array_map($this->mapOrder(...), $result->orders), (int) $result->total];
+            $total = (int) $result->total;
+            $visible = count($result->orders);
+            $offset = ($page - 1) * $size;
+            // Some order filters report the current batch size instead of the full count.
+            if ($visible > 0 && $total <= $visible && ($visible === $size || $page > 1)) {
+                $total = $offset + $visible;
+                if ($visible === $size) {
+                    $ids = wc_get_orders($args + ['return' => 'ids', 'limit' => -1]);
+                    $total = max($total, count($ids));
+                }
+            }
+            return [array_map($this->mapOrder(...), $result->orders), $total];
         }
         if ($printed === 'yes' && $printedIds === []) {
             return [[], 0];
@@ -50,6 +61,21 @@ final class WooRepository
         } while (count($orders) === 100);
 
         return [$found, $total];
+    }
+
+    public function processingAfter(int $lastId): iterable
+    {
+        $ids = wc_get_orders(['type' => 'shop_order', 'status' => 'wc-processing', 'return' => 'ids',
+            'orderby' => 'ID', 'order' => 'ASC', 'limit' => -1]);
+        foreach ($ids as $id) {
+            if ((int) $id <= $lastId) {
+                continue;
+            }
+            $order = wc_get_order($id);
+            if ($order instanceof WC_Order && $order->has_status('processing')) {
+                yield $this->mapOrder($order);
+            }
+        }
     }
 
     public function orders(array $ids): array

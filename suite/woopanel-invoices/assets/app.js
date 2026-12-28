@@ -1,5 +1,52 @@
 'use strict';
 
+const workbook = document.querySelector('[data-workbook]');
+if (workbook) {
+    const field = workbook.querySelector('[data-workbook-file]');
+    const file = workbook.elements.workbook;
+    const options = workbook.querySelector('[data-workbook-options]');
+    const status = workbook.querySelector('[data-workbook-status]');
+    const button = workbook.querySelector('button');
+    const updateSource = () => {
+        const upload = workbook.elements.source.value === 'upload';
+        field.hidden = file.disabled = !upload;
+        file.required = upload;
+    };
+    workbook.addEventListener('change', updateSource);
+    workbook.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (button.disabled) return;
+        const body = new FormData(workbook);
+        button.disabled = true;
+        status.textContent = 'در حال به‌روزرسانی اکسل…';
+        try {
+            const response = await fetch(workbook.action, { method: 'POST', body });
+            if (!response.ok || !response.headers.get('Content-Type')?.includes('spreadsheetml.sheet')) {
+                const error = new DOMParser().parseFromString(await response.text(), 'text/html');
+                status.textContent = error.querySelector('.wp-die-message')?.textContent.trim()
+                    || 'دریافت اکسل ممکن نشد. صفحه را دوباره باز کنید.';
+                return;
+            }
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(await response.blob());
+            link.download = 'orders.xlsx';
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+            options.hidden = false;
+            const latest = options.querySelector('[value="latest"]');
+            latest.disabled = false;
+            latest.checked = true;
+            file.value = '';
+            updateSource();
+            status.textContent = 'آخرین اکسل ذخیره شد.';
+        } catch {
+            status.textContent = 'ارتباط با سرور برقرار نشد. دوباره تلاش کنید.';
+        } finally {
+            button.disabled = false;
+        }
+    });
+}
+
 const selection = document.querySelector('[data-selection]');
 if (selection) {
     const master = selection.querySelector('[data-all]');

@@ -10,9 +10,9 @@ use ZipArchive;
 
 final class OrderWorkbook
 {
-    private const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+    public const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
     private const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
-    private const HEADERS = [
+    public const HEADERS = [
         'چک', 'row count', ' مانتو', 'نام مشتری', 'مقصد', 'آدرس', 'ایمیل', ' تلفن', ' کد پستی',
         "توضیحات\n (سایز یا قد سفارشی)", 'قیمت', 'هزینه پست', 'تاریخ سفارش', 'شماره کارت', ' بسته بندی', 'تاریخ ارسال', 'غیره',
     ];
@@ -80,7 +80,13 @@ final class OrderWorkbook
             $xml .= '<col min="' . $column . '" max="' . $column . '" width="' . $width . '" customWidth="1"/>';
         }
         $xml .= '</cols><sheetData>' . self::row(1, self::HEADERS, self::HEADER_STYLES);
-        $row = 2;
+        return $xml . self::rows($orders, $zone, 2) . '</sheetData><autoFilter ref="A1:Q' . $lastRow . '"/></worksheet>';
+    }
+
+    public static function rows(iterable $orders, DateTimeZone $zone, int $row, ?array $styles = null): string
+    {
+        $xml = '';
+        $styles ??= [45, 45, 89, 45, 45, 89, 45, 45, 45, 89, 45, 44, 9, 45, 45, 45, 45];
         foreach ($orders as $order) {
             $recipient = $order['recipient'];
             $number = (string) $order['number'];
@@ -95,11 +101,11 @@ final class OrderWorkbook
             ];
             foreach ($items as $item) {
                 $cells[2] = $item;
-                $xml .= self::row($row++, $cells, [45, 45, 89, 45, 45, 89, 45, 45, 45, 89, 45, 44, 9, 45, 45, 45, 45]);
+                $xml .= self::row($row++, $cells, $styles);
             }
         }
 
-        return $xml . '</sheetData><autoFilter ref="A1:Q' . $lastRow . '"/></worksheet>';
+        return $xml;
     }
 
     private static function join(string ...$parts): string

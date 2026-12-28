@@ -91,10 +91,19 @@ final readonly class Admin
             $csrf = wp_create_nonce(self::NONCE);
             $data = compact('zone', 'csrf');
             if ($route === 'orders') {
+                $data['hasWorkbook'] = !$seller && WorkbookUpdate::available();
                 echo $view->render('orders', ['title' => $seller ? 'سفارش‌های من' : 'سفارش‌ها'] + $this->orderList($woo, $store, $zone, $seller) + $data);
+            } elseif ($route === 'xlsx') {
+                if (!class_exists(\ZipArchive::class) || !class_exists(\DOMDocument::class)) {
+                    wp_die('برای خروجی اکسل، افزونه‌های PHP با نام Zip و DOM لازم هستند.', '', ['response' => 503]);
+                }
+                $file = WorkbookUpdate::download(self::field($_POST, 'source'), $_FILES['workbook'] ?? [], $woo, $zone);
+                $this->download($file, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'orders', 'xlsx');
             } else {
                 $this->invoices($route, $method === 'POST', $woo, $store, $view, $data);
             }
+        } catch (\InvalidArgumentException $error) {
+            wp_die(esc_html($error->getMessage()), '', ['response' => 422, 'back_link' => true]);
         } catch (RuntimeException $error) {
             wp_die(esc_html($error->getMessage()), '', ['response' => 500]);
         } catch (\Throwable $error) {
@@ -111,7 +120,7 @@ final readonly class Admin
 
     private function orderList(WooRepository $woo, PrintStore $store, DateTimeZone $zone, bool $seller): array
     {
-        $page = max(1, min(1_000_000, (int) self::field($_GET, 'page', '1')));
+        $page = max(1, min(1_000_000, (int) self::field($_GET, 'order_page', self::field($_GET, 'page', '1'))));
         $size = (int) self::field($_GET, 'size', '20');
         $size = in_array($size, [20, 50, 100], true) ? $size : 20;
         $status = self::field($_GET, 'status');
@@ -173,14 +182,6 @@ final readonly class Admin
             wp_die('سفارشی پیدا نشد.', '', ['response' => 404]);
         }
         $ids = array_column($orders, 'id');
-        if ($route === 'xlsx') {
-            if (!class_exists(\ZipArchive::class)) {
-                wp_die('برای خروجی اکسل، افزونهٔ PHP با نام Zip لازم است.', '', ['response' => 503]);
-            }
-            $this->download(OrderWorkbook::render($this->root, $orders, $data['zone']),
-                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'orders', 'xlsx');
-            return;
-        }
         $invoice = apply_filters('woopanel_invoices_sender', [
             'title' => 'B E N I C O', 'subtitle' => 'BY  BEHNAZ  &  BAHAR',
             'sender' => 'مزون BENICO', 'postbox' => '14875/139',

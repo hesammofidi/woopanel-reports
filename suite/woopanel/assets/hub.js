@@ -15,7 +15,7 @@
         document.addEventListener('submit', event => {
             if (event.defaultPrevented) return;
             const form = event.target;
-            if (form.method === 'dialog') return;
+            if (form.method === 'dialog' || form.hasAttribute('data-download')) return;
             const target = new URL(event.submitter?.getAttribute('formaction') || form.action, location.href);
             if (target.origin === location.origin && !['pdf', 'xlsx'].includes(target.searchParams.get('view'))) start();
         });

@@ -15,21 +15,46 @@ final class WooRepository
     {
     }
 
-    public function reportBatches(string $from, string $to, array $statuses, bool $attributes): iterable
+    public function reportBatches(string $from, string $to, array $statuses, bool $attributes, int $orderFrom = 0, int $orderTo = 0): iterable
     {
         if ($statuses === []) {
             return;
         }
-        $utc = new DateTimeZone('UTC');
-        $start = (new DateTimeImmutable($from, $utc))->getTimestamp();
-        $end = (new DateTimeImmutable($to, $utc))->getTimestamp() - 1;
+        $filters = $this->channel !== '' && defined('WOOPANEL_BUNDLED_MODULES') ? \WooPanel\Orders::query($this->channel) : [];
+        $args = ['type' => 'shop_order', 'status' => $statuses, 'orderby' => 'ID', 'order' => 'ASC'] + $filters;
+        if ($orderFrom === 0) {
+            $utc = new DateTimeZone('UTC');
+            $start = (new DateTimeImmutable($from, $utc))->getTimestamp();
+            $end = (new DateTimeImmutable($to, $utc))->getTimestamp() - 1;
+            $args['date_created'] = "$start...$end";
+        }
+        if ($orderFrom || $orderTo) {
+            $ids = wc_get_orders($args + ['return' => 'ids', 'limit' => -1]);
+            $customNumbers = has_filter('woocommerce_order_number');
+            foreach (array_chunk($ids, 100) as $chunk) {
+                $batch = [];
+                foreach ($chunk as $id) {
+                    if (!$customNumbers && ($id < $orderFrom || ($orderTo && $id > $orderTo))) {
+                        continue;
+                    }
+                    $order = wc_get_order($id);
+                    if (!$order instanceof WC_Order) {
+                        continue;
+                    }
+                    $number = Text::digits((string) $order->get_order_number());
+                    if (ctype_digit($number) && (int) $number >= $orderFrom && (!$orderTo || (int) $number <= $orderTo)) {
+                        $batch[] = $this->mapOrder($order, $attributes);
+                    }
+                }
+                if ($batch !== []) {
+                    yield $batch;
+                }
+            }
+            return;
+        }
         $page = 1;
         do {
-            $filters = $this->channel !== '' && defined('WOOPANEL_BUNDLED_MODULES') ? \WooPanel\Orders::query($this->channel) : [];
-            $orders = wc_get_orders([
-                'type' => 'shop_order', 'status' => $statuses, 'limit' => 100, 'paged' => $page++,
-                'orderby' => 'ID', 'order' => 'ASC', 'date_created' => "$start...$end",
-            ] + $filters);
+            $orders = wc_get_orders($args + ['limit' => 100, 'paged' => $page++]);
             if ($orders !== []) {
                 yield array_map(fn(WC_Order $order): array => $this->mapOrder($order, $attributes), $orders);
             }

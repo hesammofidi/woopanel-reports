@@ -1,5 +1,22 @@
 'use strict';
 
+const orderFrom = document.querySelector('[name="order_from"]');
+if (orderFrom) {
+    const form = orderFrom.form;
+    const orderTo = form.elements.order_to;
+    const digits = input => input.value.trim().replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 15));
+    const validate = () => {
+        const from = digits(orderFrom);
+        const to = digits(orderTo);
+        form.elements.from.required = form.elements.to.required = !from;
+        orderTo.setCustomValidity(/^\d+$/.test(from) && /^\d+$/.test(to) && BigInt(from) > BigInt(to)
+            ? 'شمارهٔ «تا سفارش» باید بزرگ‌تر یا مساوی «از سفارش» باشد.' : '');
+    };
+    orderFrom.addEventListener('input', validate);
+    orderTo.addEventListener('input', validate);
+    validate();
+}
+
 const selection = document.querySelector('[data-selection]');
 if (selection) {
     const master = selection.querySelector('[data-all]');

@@ -10,9 +10,9 @@
     <link rel="stylesheet" href="<?= $e($assets . 'app.css') ?>">
     <link rel="stylesheet" href="<?= esc_url(includes_url('css/dashicons.min.css')) ?>">
     <link rel="stylesheet" href="<?= esc_url(includes_url('css/admin-bar-rtl.min.css')) ?>">
-    <link rel="stylesheet" href="<?= $e($assets . 'workspace.css?ver=' . \WooPanelInvoices\Workspace::VERSION) ?>">
+    <link rel="stylesheet" href="<?= $e($assets . 'workspace.css?ver=' . filemtime(dirname(__DIR__) . '/assets/workspace.css')) ?>">
     <link rel="stylesheet" href="<?= $e($assets . 'invoice.css') ?>">
-    <script defer src="<?= $e($assets . 'app.js') ?>"></script>
+    <script defer src="<?= $e($assets . 'app.js?ver=' . filemtime(dirname(__DIR__) . '/assets/app.js')) ?>"></script>
     <?php if (defined('WOOPANEL_BUNDLED_MODULES')): ?>
         <link rel="stylesheet" href="<?= $e(\WooPanel\Hub::reportsAssets() . 'responsive.css?ver=' . \WooPanel\Hub::VERSION) ?>">
         <script defer src="<?= $e(\WooPanel\Hub::reportsAssets() . 'navigation.js?ver=' . \WooPanel\Hub::VERSION) ?>"></script>

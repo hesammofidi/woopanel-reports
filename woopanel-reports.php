@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WooPanel Reports
  * Description: گزارش فروش و محصولات ووکامرس با تقویم شمسی
- * Version: 1.3.0
+ * Version: 1.4.0
  * Requires at least: 6.5
  * Requires PHP: 8.2
  * Requires Plugins: woocommerce

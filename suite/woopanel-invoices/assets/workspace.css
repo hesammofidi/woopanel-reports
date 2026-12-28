@@ -25,3 +25,9 @@
 @media print {
     .dashboard-body { padding-block-start: 0; }
 }
+.workbook-export { padding: 14px 18px 0; }
+.workbook-export form { display: grid; gap: 12px; justify-items: start; padding-block: 14px; }
+.workbook-export form p { margin: 0; }
+.workbook-export [data-workbook-options] { display: flex; flex-wrap: wrap; gap: 12px; }
+.workbook-export [data-workbook-file] { max-width: 100%; }
+.workbook-export .form-control { margin-top: 6px; }
