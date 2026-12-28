@@ -81,11 +81,14 @@ final class Text
         return $names[strtoupper($code)] ?? $code;
     }
 
-    public static function line(array $line): string
+    public static function line(array $line, bool $plainQuantity = false): string
     {
         $attributes = $line['attributes'] === '' ? '' : ' (' . $line['attributes'] . ')';
 
-        $quantity = $line['qty'] > 1 ? ' (' . $line['qty'] . ' عدد)' : '';
+        $quantity = $line['qty'] > 1 ? $line['qty'] . ' عدد' : '';
+        if ($quantity !== '') {
+            $quantity = $plainQuantity ? ' ' . $quantity : ' (' . $quantity . ')';
+        }
 
         return $line['name'] . $attributes . $quantity;
     }

@@ -6,7 +6,7 @@ namespace WooPanelInvoices;
 
 final class Workspace
 {
-    public const VERSION = '1.4.1';
+    public const VERSION = '1.4.2';
 
     public static function url(string $action, array $query = []): string
     {

@@ -91,7 +91,10 @@ final class OrderWorkbook
             $recipient = $order['recipient'];
             $number = (string) $order['number'];
             $shipping = $order['shipping_cost'];
-            $items = array_map(Text::line(...), $order['lines']) ?: [''];
+            $channel = defined('WOOPANEL_BUNDLED_MODULES')
+                ? (\WooPanel\Orders::CHANNELS[$order['channel'] ?? 'site'] ?? 'سایت') : 'سایت';
+            $items = array_map(static fn(array $line): string => Text::line($line, true) . ' (' . $channel . ')',
+                $order['lines']) ?: [''];
             $cells = [
                 '', $number, '', Text::name($recipient), $recipient['state'] ?? '',
                 self::join($recipient['city'] ?? '', $recipient['address_1'] ?? '', $recipient['address_2'] ?? ''),
