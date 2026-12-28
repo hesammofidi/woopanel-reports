@@ -63,16 +63,18 @@ final class WooRepository
         return [$found, $total];
     }
 
-    public function processingAfter(int $lastId): iterable
+    public function processingFrom(int $first): iterable
     {
         $ids = wc_get_orders(['type' => 'shop_order', 'status' => 'wc-processing', 'return' => 'ids',
             'orderby' => 'ID', 'order' => 'ASC', 'limit' => -1]);
+        $customNumbers = has_filter('woocommerce_order_number');
         foreach ($ids as $id) {
-            if ((int) $id <= $lastId) {
+            if (!$customNumbers && (int) $id < $first) {
                 continue;
             }
             $order = wc_get_order($id);
-            if ($order instanceof WC_Order && $order->has_status('processing')) {
+            if ($order instanceof WC_Order && $order->has_status('processing')
+                && (int) Text::digits((string) $order->get_order_number()) >= $first) {
                 yield $this->mapOrder($order);
             }
         }

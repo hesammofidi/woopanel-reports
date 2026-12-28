@@ -56,12 +56,22 @@
 <?php $hasWorkbook = $savedWorkbook !== null; ?>
 <dialog class="workbook-export" data-workbook-dialog aria-labelledby="workbook-title">
     <header class="panel-heading">
-        <h2 class="panel-title" id="workbook-title">دانلود اکسل سفارش‌ها</h2>
+        <h2 class="panel-title" id="workbook-title">دریافت خروجی سفارش‌ها</h2>
         <button type="button" class="btn btn-sm btn-light" data-workbook-close>بستن</button>
     </header>
-    <form method="post" enctype="multipart/form-data" action="<?= $e($url(['view' => 'xlsx'])) ?>" data-workbook>
+    <form method="post" enctype="multipart/form-data" action="<?= $e($url(['view' => 'xlsx'])) ?>"
+        data-print-url="<?= $e($url(['view' => 'print'])) ?>" data-workbook>
         <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
-        <p>سفارش‌های در حال انجام بعد از آخرین شمارهٔ ثبت‌شده در ستون «شماره سفارش» به فایل اضافه می‌شوند.</p>
+        <input type="hidden" name="print_range" value="1">
+        <div class="output-types">
+            <label><input type="checkbox" name="excel" value="1" checked> اکسل</label>
+            <label><input type="checkbox" name="print_invoices" value="1"> چاپ فاکتور (PDF)</label>
+        </div>
+        <label>از سفارش
+            <input class="form-control" name="order_from" dir="ltr" inputmode="numeric" maxlength="19" placeholder="شمارهٔ سفارش">
+        </label>
+        <p>فقط سفارش‌های در حال انجام از شمارهٔ واردشده به بعد انتخاب می‌شوند. اگر این فیلد خالی باشد، شروع از بعدِ آخرین سفارش اکسل است.</p>
+        <p data-print-note hidden>برای دریافت PDF، در پنجرهٔ چاپ مرورگر «ذخیره به‌صورت PDF» را انتخاب کنید.</p>
         <div data-workbook-options <?= $hasWorkbook ? '' : 'hidden' ?>>
             <label><input type="radio" name="source" value="latest" <?= $hasWorkbook ? 'checked' : 'disabled' ?>> استفاده از آخرین اکسل ذخیره‌شده</label>
             <label><input type="radio" name="source" value="upload" <?= $hasWorkbook ? '' : 'checked' ?>> بارگذاری فایل جدید</label>
@@ -69,7 +79,7 @@
         <label data-workbook-file <?= $hasWorkbook ? 'hidden' : '' ?>>فایل سفارش‌ها با پسوند xlsx
             <input class="form-control" type="file" name="workbook" accept=".xlsx" <?= $hasWorkbook ? 'disabled' : 'required' ?>>
         </label>
-        <button class="btn btn-primary" type="submit">به‌روزرسانی و دانلود اکسل</button>
+        <button class="btn btn-primary" type="submit">دریافت خروجی</button>
         <p role="status" data-workbook-status></p>
     </form>
     <table class="table dashboard-table">
@@ -91,8 +101,8 @@
     <div class="table-toolbar">
         <span class="selection-chip" aria-live="polite"><b data-count>0</b> انتخاب‌شده</span>
         <button class="btn btn-sm btn-primary" data-selected disabled>نمایش فاکتورها</button>
-        <button class="btn btn-sm btn-light" formaction="<?= $e($url(['view' => 'pdf'])) ?>" data-selected disabled>دانلود PDF</button>
-        <button type="button" class="btn btn-sm btn-light" data-workbook-open aria-haspopup="dialog">دانلود اکسل</button>
+        <button class="btn btn-sm btn-light" formaction="<?= $e($url(['view' => 'print'])) ?>" data-selected disabled>چاپ فاکتورها</button>
+        <button type="button" class="btn btn-sm btn-light" data-workbook-open aria-haspopup="dialog">دریافت خروجی</button>
         <button class="btn btn-sm btn-outline-success" formaction="<?= $e($url(['view' => 'mark'])) ?>" data-selected disabled>علامت چاپ شده</button>
         <button class="btn btn-sm btn-outline-danger" formaction="<?= $e($url(['view' => 'unmark'])) ?>" data-selected disabled>حذف علامت چاپ</button>
         <button type="button" class="btn btn-sm btn-link" data-clear data-selected disabled>لغو انتخاب</button>
@@ -142,7 +152,7 @@
                     <?php if (!$seller): ?><td class="text-nowrap" data-field="چاپ"><?= $print === null ? 'چاپ نشده' : '✓ ' . $e(Text::date($print['printed_at'], $zone, false)) ?></td>
                     <td class="text-nowrap order-actions">
                         <a class="btn btn-sm btn-light" href="<?= $e($url(['view' => 'invoice', 'ids' => $id])) ?>">نمایش</a>
-                        <button class="btn btn-sm btn-light" name="single_id" value="<?= $id ?>" formaction="<?= $e($url(['view' => 'pdf'])) ?>">PDF</button>
+                        <button class="btn btn-sm btn-light" name="single_id" value="<?= $id ?>" formaction="<?= $e($url(['view' => 'print'])) ?>">چاپ فاکتور</button>
                     </td><?php endif; ?>
                 </tr>
             <?php endforeach; ?>

@@ -36,6 +36,6 @@
 .workbook-export .dashboard-table button { font-size: .78rem; }
 .workbook-export [data-workbook-time] { direction: ltr; text-align: right; }
 .workbook-export form p { margin: 0; }
-.workbook-export [data-workbook-options] { display: flex; flex-wrap: wrap; gap: 12px; }
+.workbook-export [data-workbook-options], .workbook-export .output-types { display: flex; flex-wrap: wrap; gap: 12px; }
 .workbook-export [data-workbook-file] { max-width: 100%; }
 .workbook-export .form-control { margin-top: 6px; }

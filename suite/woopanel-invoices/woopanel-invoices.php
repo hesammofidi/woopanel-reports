@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: WooPanel Invoice Printing
- * Description: پیش‌نمایش، چاپ و PDF فارسی فاکتورهای ووکامرس
- * Version: 1.4.2
+ * Description: پیش‌نمایش و چاپ فارسی فاکتورهای ووکامرس و خروجی اکسل سفارش‌ها
+ * Version: 1.5.0
  * Requires at least: 6.5
  * Requires PHP: 8.2
  * Requires Plugins: woocommerce

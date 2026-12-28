@@ -98,11 +98,21 @@ final readonly class Admin
                     wp_die('برای خروجی اکسل، افزونه‌های PHP با نام Zip و DOM لازم هستند.', '', ['response' => 503]);
                 }
                 $source = self::field($_POST, 'source');
-                $file = WorkbookUpdate::download($source, $_FILES['workbook'] ?? [], $woo, $zone);
+                $print = $source !== 'saved' && isset($_POST['print_invoices']);
+                $export = WorkbookUpdate::download($source, $_FILES['workbook'] ?? [], $woo, $zone,
+                    $this->orderFrom(), $print);
+                if ($print && $export['ids'] !== []) {
+                    $token = wp_generate_uuid4();
+                    if (!set_transient($this->batchKey($token), $export['ids'], 300)) {
+                        throw new RuntimeException('آماده‌سازی فاکتورها ممکن نشد.');
+                    }
+                    header('X-WooPanel-Print-Batch: ' . $token);
+                }
                 if ($source !== 'saved') {
                     header('X-WooPanel-Saved-At: ' . Text::date(WorkbookUpdate::savedInfo(), $zone));
                 }
-                $this->download($file, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'orders', 'xlsx');
+                $name = 'orders' . ($export['range'] !== '' ? '-' . $export['range'] : '');
+                $this->download($export['file'], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $name, 'xlsx');
             } else {
                 $this->invoices($route, $method === 'POST', $woo, $store, $view, $data);
             }
@@ -112,7 +122,7 @@ final readonly class Admin
             wp_die(esc_html($error->getMessage()), '', ['response' => 500]);
         } catch (\Throwable $error) {
             error_log('WooPanel Invoices: ' . $error::class . ' in ' . basename($error->getFile()) . ':' . $error->getLine());
-            wp_die('اجرای عملیات چاپ یا ساخت PDF با خطا روبه‌رو شد.', '', ['response' => 500]);
+            wp_die('اجرای عملیات چاپ یا دریافت خروجی با خطا روبه‌رو شد.', '', ['response' => 500]);
         }
         exit;
     }
@@ -166,11 +176,50 @@ final readonly class Admin
             'seller', 'channels', 'channel', 'from', 'to', 'today', 'dateError', 'created');
     }
 
-    private function invoices(string $route, bool $post, WooRepository $woo, PrintStore $store, View $view, array $data): void
+    private function orderFrom(): int
     {
-        $source = $post ? $_POST : $_GET;
+        $number = trim(Text::digits(self::field($_POST, 'order_from')));
+        if ($number === '') {
+            return 0;
+        }
+        if (!ctype_digit($number) || (int) $number <= 0 || (string) (int) $number !== ltrim($number, '0')) {
+            throw new \InvalidArgumentException('شمارهٔ شروع سفارش باید یک عدد صحیح مثبت باشد.');
+        }
+        return (int) $number;
+    }
+
+    private function batchKey(string $token): string
+    {
+        return 'woopanel_print_' . get_current_user_id() . '_' . $token;
+    }
+
+    private function printRange(WooRepository $woo, DateTimeZone $zone): array
+    {
+        $token = self::field($_POST, 'batch');
+        if ($token !== '') {
+            if (!wp_is_uuid($token, 4)) {
+                throw new \InvalidArgumentException('شناسهٔ چاپ معتبر نیست.');
+            }
+            $key = $this->batchKey($token);
+            $ids = get_transient($key);
+            if (!is_array($ids)) {
+                throw new \InvalidArgumentException('مهلت چاپ تمام شده است. دوباره خروجی بگیرید.');
+            }
+            delete_transient($key);
+            return $woo->orders($ids);
+        }
+        $from = $this->orderFrom();
+        if ($from > 0) {
+            return iterator_to_array($woo->processingFrom($from), false);
+        }
+        $export = WorkbookUpdate::download('latest', [], $woo, $zone, 0, true, true);
+        return $woo->orders($export['ids']);
+    }
+
+    private function selectedOrders(string $route, array $source, WooRepository $woo): array
+    {
         $ids = is_array($source['ids'] ?? null) ? $source['ids'] : explode(',', self::field($source, 'ids'));
-        if ($route === 'pdf' && isset($_POST['single_id'])) {
+        if ($route === 'print' && isset($_POST['single_id'])) {
             $ids = [self::field($_POST, 'single_id')];
         }
         $ids = array_values(array_unique(array_filter(array_map(
@@ -181,7 +230,15 @@ final readonly class Admin
             wp_die('بین یک تا صد سفارش انتخاب کنید.', '', ['response' => 422]);
         }
         sort($ids, SORT_NUMERIC);
-        $orders = $woo->orders($ids);
+        return $woo->orders($ids);
+    }
+
+    private function invoices(string $route, bool $post, WooRepository $woo, PrintStore $store, View $view, array $data): void
+    {
+        $source = $post ? $_POST : $_GET;
+        $route = $route === 'pdf' ? 'print' : $route;
+        $range = $route === 'print' && isset($_POST['print_range']);
+        $orders = $range ? $this->printRange($woo, $data['zone']) : $this->selectedOrders($route, $source, $woo);
         if ($orders === []) {
             wp_die('سفارشی پیدا نشد.', '', ['response' => 404]);
         }
@@ -191,24 +248,9 @@ final readonly class Admin
             'sender' => 'مزون BENICO', 'postbox' => '14875/139',
         ]);
         $data += compact('orders', 'invoice') + ['title' => 'فاکتورها'];
-        if ($route === 'pdf') {
-            if (!extension_loaded('gd') || !is_readable($this->root . '/pdf-vendor/autoload.php')) {
-                wp_die('برای تولید PDF، افزونهٔ PHP با نام GD و بستهٔ کامل چاپ فاکتور لازم است.', '', ['response' => 503]);
-            }
-            ob_start();
-            try {
-                require_once $this->root . '/pdf-vendor/autoload.php';
-                $pdf = InvoicePdf::render($this->root, $view, $data);
-            } finally {
-                ob_end_clean();
-            }
-            if (!isset($_POST['single_id'])) {
-                $store->update($ids, true);
-            }
-            $this->download($pdf, 'application/pdf', 'invoices', 'pdf');
-            return;
-        }
-        if (in_array($route, ['mark', 'unmark', 'print'], true)) {
+        if ($range) {
+            $store->update($ids, true);
+        } elseif (in_array($route, ['mark', 'unmark', 'print'], true)) {
             $store->update($ids, $route !== 'unmark');
             $target = $route === 'print' || self::field($source, 'return') === 'invoice'
                 ? ['view' => 'invoice', 'ids' => implode(',', $ids)] : ['view' => 'orders'];
@@ -219,8 +261,8 @@ final readonly class Admin
             return;
         }
         $tracking = $store->forOrders($ids);
-        $autoPrint = !$post && self::field($_GET, 'print') === '1';
-        echo $view->render('invoices', $data + compact('tracking', 'autoPrint'));
+        $autoPrint = $range || (!$post && self::field($_GET, 'print') === '1');
+        echo $view->render('invoices', $data + compact('tracking', 'autoPrint', 'range'));
     }
 
     private function download(string $content, string $mime, string $name, string $extension): void

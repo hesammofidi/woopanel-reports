@@ -11,20 +11,37 @@ if (workbook) {
     const options = workbook.querySelector('[data-workbook-options]');
     const status = workbook.querySelector('[data-workbook-status]');
     const button = workbook.querySelector('button');
+    const excel = workbook.elements.excel;
+    const print = workbook.elements.print_invoices;
+    const saved = dialog.querySelector('[data-workbook-saved]');
+    const printNote = workbook.querySelector('[data-print-note]');
+    const excelUrl = workbook.action;
+    let busy = false;
     const updateSource = () => {
-        const upload = workbook.elements.source.value === 'upload';
+        const upload = excel.checked && workbook.elements.source.value === 'upload';
+        options.hidden = !excel.checked || saved.hidden;
+        printNote.hidden = !print.checked;
+        workbook.elements.order_from.required = !excel.checked && saved.hidden;
+        workbook.action = excel.checked ? excelUrl : workbook.dataset.printUrl;
+        button.disabled = busy || (!excel.checked && !print.checked);
         field.hidden = file.disabled = !upload;
         file.required = upload;
     };
     workbook.addEventListener('change', updateSource);
+    updateSource();
     workbook.addEventListener('submit', async event => {
+        if (!busy && !excel.checked && print.checked) return;
         event.preventDefault();
         if (button.disabled) return;
         const body = new FormData(workbook);
+        const printRequested = print.checked;
+        const printWindow = printRequested ? window.open('', '_blank') : null;
+        let printing = false;
+        busy = true;
         button.disabled = true;
         status.textContent = 'در حال به‌روزرسانی اکسل…';
         try {
-            const response = await fetch(workbook.action, { method: 'POST', body });
+            const response = await fetch(excelUrl, { method: 'POST', body });
             if (!response.ok || !response.headers.get('Content-Type')?.includes('spreadsheetml.sheet')) {
                 const error = new DOMParser().parseFromString(await response.text(), 'text/html');
                 status.textContent = error.querySelector('.wp-die-message')?.textContent.trim()
@@ -33,12 +50,12 @@ if (workbook) {
             }
             const link = document.createElement('a');
             link.href = URL.createObjectURL(await response.blob());
-            link.download = 'orders.xlsx';
+            const disposition = response.headers.get('Content-Disposition') || '';
+            link.download = disposition.match(/filename="([a-z0-9-]+\.xlsx)"/i)?.[1] || 'orders-' + Date.now() + '.xlsx';
             link.click();
             setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-            options.hidden = false;
             dialog.querySelector('[data-workbook-empty]').hidden = true;
-            dialog.querySelector('[data-workbook-saved]').hidden = false;
+            saved.hidden = false;
             dialog.querySelector('[data-workbook-time]').textContent = response.headers.get('X-WooPanel-Saved-At') || '—';
             const latest = options.querySelector('[value="latest"]');
             latest.disabled = false;
@@ -46,10 +63,33 @@ if (workbook) {
             file.value = '';
             updateSource();
             status.textContent = 'آخرین اکسل ذخیره شد.';
+            if (printRequested) {
+                const batch = response.headers.get('X-WooPanel-Print-Batch');
+                if (!batch) {
+                    status.textContent = 'اکسل دریافت شد. سفارشی برای چاپ در این بازه وجود ندارد.';
+                    return;
+                }
+                const form = document.createElement('form');
+                form.method = 'post';
+                form.action = workbook.dataset.printUrl;
+                for (const [name, value] of Object.entries({ csrf: body.get('csrf'), print_range: '1', batch })) {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = name;
+                    input.value = value;
+                    form.append(input);
+                }
+                const target = printWindow && !printWindow.closed ? printWindow.document.body : document.body;
+                target.append(form);
+                form.submit();
+                printing = true;
+            }
         } catch {
             status.textContent = 'ارتباط با سرور برقرار نشد. دوباره تلاش کنید.';
         } finally {
-            button.disabled = false;
+            if (printWindow && !printing) printWindow.close();
+            busy = false;
+            updateSource();
         }
     });
 }
@@ -180,6 +220,7 @@ if (picker) {
     });
 }
 
+document.querySelector('[data-print-again]')?.addEventListener('click', () => window.print());
 if (document.querySelector('[data-auto-print]')) {
     window.addEventListener('load', () => window.print(), { once: true });
 }

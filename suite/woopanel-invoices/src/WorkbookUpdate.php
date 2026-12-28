@@ -26,7 +26,8 @@ final class WorkbookUpdate
         return $exists ? (string) get_option(self::OPTION . '_saved_at', '') : null;
     }
 
-    public static function download(string $source, array $upload, WooRepository $woo, DateTimeZone $zone): string
+    public static function download(string $source, array $upload, WooRepository $woo, DateTimeZone $zone,
+        int $from = 0, bool $print = false, bool $preview = false): array
     {
         global $wpdb;
         $lock = hash('sha256', $wpdb->options . self::OPTION);
@@ -40,7 +41,7 @@ final class WorkbookUpdate
                     throw new InvalidArgumentException('فایل ذخیره‌شده‌ای وجود ندارد. ابتدا اکسل سفارش‌ها را بارگذاری کنید.');
                 }
                 if ($source === 'saved') {
-                    return $input;
+                    return ['file' => $input, 'ids' => [], 'range' => ''];
                 }
             } elseif ($source === 'upload' && ($upload['error'] ?? null) === UPLOAD_ERR_OK
                 && is_string($upload['tmp_name'] ?? null) && is_uploaded_file($upload['tmp_name'])
@@ -52,7 +53,12 @@ final class WorkbookUpdate
             if (!$input || strlen($input) > self::LIMIT) {
                 throw new InvalidArgumentException('فایل اکسل باید سالم و حداکثر ۱۰ مگابایت باشد.');
             }
-            $output = self::append($input, $woo, $zone);
+            $ids = [];
+            $range = '';
+            $output = self::append($input, $woo, $zone, $from, $print, $ids, $range, $preview);
+            if ($preview) {
+                return ['file' => $input, 'ids' => $ids, 'range' => ''];
+            }
             if (strlen($output) > self::LIMIT) {
                 throw new RuntimeException('حجم فایل نهایی از ۱۰ مگابایت بیشتر است.');
             }
@@ -61,13 +67,14 @@ final class WorkbookUpdate
                 throw new RuntimeException('ذخیرهٔ آخرین اکسل انجام نشد.');
             }
             update_option(self::OPTION . '_saved_at', gmdate('Y-m-d H:i:s'), false);
-            return $output;
+            return ['file' => $output, 'ids' => $ids, 'range' => $range];
         } finally {
             $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock));
         }
     }
 
-    public static function append(string $input, WooRepository $woo, DateTimeZone $zone): string
+    public static function append(string $input, WooRepository $woo, DateTimeZone $zone, int $from = 0,
+        bool $print = false, array &$ids = [], string &$range = '', bool $preview = false): string
     {
         $file = tempnam(sys_get_temp_dir(), 'woopanel-update-');
         if ($file === false) {
@@ -96,8 +103,27 @@ final class WorkbookUpdate
                 if (!$data instanceof DOMElement) {
                     throw new InvalidArgumentException(self::INVALID);
                 }
-                [$last, $number, $styles, $remaining, $converted] = self::inspect($data, $strings);
-                $new = OrderWorkbook::rows($woo->processingAfter($number), $zone, $last + 1, $styles);
+                [$last, $number, $styles, $remaining, $converted, $existingNumbers] = self::inspect($data, $strings);
+                $first = $from ?: $number + 1;
+                $orders = [];
+                $numbers = [];
+                foreach ($woo->processingFrom($first) as $order) {
+                    if ($print) {
+                        $ids[] = $order['id'];
+                    }
+                    $key = (int) Text::digits((string) $order['number']);
+                    if (!$preview && !isset($existingNumbers[$key])) {
+                        $orders[] = $order;
+                        $numbers[] = $key;
+                    }
+                }
+                if ($preview) {
+                    return $input;
+                }
+                if ($numbers !== []) {
+                    $range = min($numbers) . '-' . max($numbers);
+                }
+                $new = OrderWorkbook::rows($orders, $zone, $last + 1, $styles);
                 if ($new === '' && !$converted) {
                     return $input;
                 }
@@ -129,9 +155,9 @@ final class WorkbookUpdate
                     $next = next($remaining);
                 }
                 foreach (['dimension', 'autoFilter'] as $name) {
-                    $range = $sheet->getElementsByTagNameNS(OrderWorkbook::NS, $name)->item(0);
-                    if ($range && preg_match('/^(A1:[A-Z]+)(\d+)$/D', $range->getAttribute('ref'), $match)) {
-                        $range->setAttribute('ref', $match[1] . max((int) $match[2], $last + $count));
+                    $element = $sheet->getElementsByTagNameNS(OrderWorkbook::NS, $name)->item(0);
+                    if ($element && preg_match('/^(A1:[A-Z]+)(\d+)$/D', $element->getAttribute('ref'), $match)) {
+                        $element->setAttribute('ref', $match[1] . max((int) $match[2], $last + $count));
                     }
                 }
                 if (!$zip->addFromString('xl/worksheets/sheet1.xml', $sheet->saveXML())) {
@@ -216,6 +242,7 @@ final class WorkbookUpdate
         $remaining = [];
         $previous = 0;
         $converted = false;
+        $numbers = [];
         foreach ($data->getElementsByTagNameNS(OrderWorkbook::NS, 'row') as $row) {
             $index = (int) $row->getAttribute('r');
             if ($index <= $previous || $index > 1048576) {
@@ -262,6 +289,9 @@ final class WorkbookUpdate
             } elseif ($cells !== []) {
                 $last = $index;
                 $number = Text::digits($cells['B'] ?? '');
+                if (ctype_digit($number)) {
+                    $numbers[(int) $number] = true;
+                }
                 $styles = $rowStyles;
                 $remaining = [];
             } else {
@@ -272,6 +302,6 @@ final class WorkbookUpdate
             || (string) (int) $number !== ltrim($number, '0')) {
             throw new InvalidArgumentException('شمارهٔ آخرین سفارش در ستون B معتبر نیست.');
         }
-        return [$last, (int) $number, $styles, $remaining, $converted];
+        return [$last, (int) $number, $styles, $remaining, $converted, $numbers];
     }
 }
