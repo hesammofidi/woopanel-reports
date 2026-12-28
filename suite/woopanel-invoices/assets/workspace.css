@@ -25,8 +25,16 @@
 @media print {
     .dashboard-body { padding-block-start: 0; }
 }
-.workbook-export { padding: 14px 18px 0; }
-.workbook-export form { display: grid; gap: 12px; justify-items: start; padding-block: 14px; }
+.workbook-export {
+    width: min(590px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 18px;
+    border: 0; border-radius: 16px; color: var(--ink); background: white; overflow-y: auto;
+}
+.workbook-export::backdrop { background: #171429b8; }
+.workbook-export .panel-heading { padding: 0 0 12px; }
+.workbook-export [data-workbook] { display: grid; gap: 12px; justify-items: start; padding-block: 14px; }
+.workbook-export .dashboard-table :is(th, td) { white-space: normal; padding: 8px; overflow-wrap: anywhere; }
+.workbook-export .dashboard-table button { font-size: .78rem; }
+.workbook-export [data-workbook-time] { direction: ltr; text-align: right; }
 .workbook-export form p { margin: 0; }
 .workbook-export [data-workbook-options] { display: flex; flex-wrap: wrap; gap: 12px; }
 .workbook-export [data-workbook-file] { max-width: 100%; }

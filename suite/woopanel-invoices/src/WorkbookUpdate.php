@@ -17,12 +17,13 @@ final class WorkbookUpdate
     private const OPTION = 'woopanel_latest_orders_xlsx';
     private const INVALID = 'ساختار فایل اکسل معتبر نیست. فایل اصلی سفارش‌ها یا خروجی WooPanel را انتخاب کنید.';
 
-    public static function available(): bool
+    public static function savedInfo(): ?string
     {
         global $wpdb;
-        return (bool) $wpdb->get_var($wpdb->prepare(
+        $exists = $wpdb->get_var($wpdb->prepare(
             "SELECT 1 FROM {$wpdb->options} WHERE option_name = %s", self::OPTION
         ));
+        return $exists ? (string) get_option(self::OPTION . '_saved_at', '') : null;
     }
 
     public static function download(string $source, array $upload, WooRepository $woo, DateTimeZone $zone): string
@@ -33,10 +34,13 @@ final class WorkbookUpdate
             throw new RuntimeException('فایل سفارش‌ها در حال به‌روزرسانی است. دوباره تلاش کنید.');
         }
         try {
-            if ($source === 'latest') {
+            if (in_array($source, ['latest', 'saved'], true)) {
                 $input = base64_decode((string) get_option(self::OPTION, ''), true);
                 if (!$input) {
                     throw new InvalidArgumentException('فایل ذخیره‌شده‌ای وجود ندارد. ابتدا اکسل سفارش‌ها را بارگذاری کنید.');
+                }
+                if ($source === 'saved') {
+                    return $input;
                 }
             } elseif ($source === 'upload' && ($upload['error'] ?? null) === UPLOAD_ERR_OK
                 && is_string($upload['tmp_name'] ?? null) && is_uploaded_file($upload['tmp_name'])
@@ -56,6 +60,7 @@ final class WorkbookUpdate
             if (!update_option(self::OPTION, $encoded, false) && get_option(self::OPTION) !== $encoded) {
                 throw new RuntimeException('ذخیرهٔ آخرین اکسل انجام نشد.');
             }
+            update_option(self::OPTION . '_saved_at', gmdate('Y-m-d H:i:s'), false);
             return $output;
         } finally {
             $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock));
@@ -91,13 +96,13 @@ final class WorkbookUpdate
                 if (!$data instanceof DOMElement) {
                     throw new InvalidArgumentException(self::INVALID);
                 }
-                [$last, $number, $styles, $remaining] = self::inspect($data, $strings);
+                [$last, $number, $styles, $remaining, $converted] = self::inspect($data, $strings);
                 $new = OrderWorkbook::rows($woo->processingAfter($number), $zone, $last + 1, $styles);
-                if ($new === '') {
+                if ($new === '' && !$converted) {
                     return $input;
                 }
                 $fragment = $sheet->createDocumentFragment();
-                if (!$fragment->appendXML($new)) {
+                if ($new !== '' && !$fragment->appendXML($new)) {
                     throw new RuntimeException('افزودن سفارش‌ها به اکسل ممکن نشد.');
                 }
                 $count = $fragment->childNodes->length;
@@ -210,6 +215,7 @@ final class WorkbookUpdate
         $styles = array_fill(0, 17, 0);
         $remaining = [];
         $previous = 0;
+        $converted = false;
         foreach ($data->getElementsByTagNameNS(OrderWorkbook::NS, 'row') as $row) {
             $index = (int) $row->getAttribute('r');
             if ($index <= $previous || $index > 1048576) {
@@ -235,6 +241,14 @@ final class WorkbookUpdate
                 if ($cell->getAttribute('t') === 's') {
                     $value = $strings[$value] ?? throw new InvalidArgumentException(self::INVALID);
                 }
+                if ($index > 1 && $col === 'L' && $cell->hasAttribute('t')
+                    && in_array(strtolower(trim($value)), ['true', 'false', '1', '0'], true)) {
+                    $value = in_array(strtolower(trim($value)), ['1', 'true'], true) ? '1' : '0';
+                    $cell->removeAttribute('t');
+                    $cell->textContent = '';
+                    $cell->appendChild($data->ownerDocument->createElementNS(OrderWorkbook::NS, 'v', $value));
+                    $converted = true;
+                }
                 if (trim($value) !== '') {
                     $cells[$col] = trim($value);
                 }
@@ -258,6 +272,6 @@ final class WorkbookUpdate
             || (string) (int) $number !== ltrim($number, '0')) {
             throw new InvalidArgumentException('شمارهٔ آخرین سفارش در ستون B معتبر نیست.');
         }
-        return [$last, (int) $number, $styles, $remaining];
+        return [$last, (int) $number, $styles, $remaining, $converted];
     }
 }

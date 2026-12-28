@@ -53,11 +53,15 @@
 </form>
 <section class="surface table-panel" aria-label="فهرست سفارش‌ها">
 <?php if (!$seller): ?>
-<details class="workbook-export">
-    <summary class="btn btn-sm btn-light">دانلود اکسل</summary>
+<?php $hasWorkbook = $savedWorkbook !== null; ?>
+<dialog class="workbook-export" data-workbook-dialog aria-labelledby="workbook-title">
+    <header class="panel-heading">
+        <h2 class="panel-title" id="workbook-title">دانلود اکسل سفارش‌ها</h2>
+        <button type="button" class="btn btn-sm btn-light" data-workbook-close>بستن</button>
+    </header>
     <form method="post" enctype="multipart/form-data" action="<?= $e($url(['view' => 'xlsx'])) ?>" data-workbook>
         <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
-        <p>سفارش‌های در حال انجام بعد از آخرین شمارهٔ ستون B به فایل اضافه می‌شوند.</p>
+        <p>سفارش‌های در حال انجام بعد از آخرین شمارهٔ ثبت‌شده در ستون «شماره سفارش» به فایل اضافه می‌شوند.</p>
         <div data-workbook-options <?= $hasWorkbook ? '' : 'hidden' ?>>
             <label><input type="radio" name="source" value="latest" <?= $hasWorkbook ? 'checked' : 'disabled' ?>> استفاده از آخرین اکسل ذخیره‌شده</label>
             <label><input type="radio" name="source" value="upload" <?= $hasWorkbook ? '' : 'checked' ?>> بارگذاری فایل جدید</label>
@@ -68,13 +72,27 @@
         <button class="btn btn-primary" type="submit">به‌روزرسانی و دانلود اکسل</button>
         <p role="status" data-workbook-status></p>
     </form>
-</details>
+    <table class="table dashboard-table">
+        <thead><tr><th>آخرین اکسل</th><th>زمان ذخیره</th><th>دریافت فایل</th></tr></thead>
+        <tbody>
+            <tr data-workbook-empty <?= $hasWorkbook ? 'hidden' : '' ?>><td colspan="3">هنوز فایلی ذخیره نشده است.</td></tr>
+            <tr data-workbook-saved <?= $hasWorkbook ? '' : 'hidden' ?>>
+                <td>سفارش‌ها</td><td data-workbook-time><?= $e(Text::date($savedWorkbook, $zone)) ?></td>
+                <td><form method="post" action="<?= $e($url(['view' => 'xlsx'])) ?>" data-download>
+                    <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
+                    <button class="btn btn-sm btn-light" name="source" value="saved">دانلود آخرین فایل</button>
+                </form></td>
+            </tr>
+        </tbody>
+    </table>
+</dialog>
 <form method="post" action="<?= $e($url(['view' => 'invoice'])) ?>" data-selection>
     <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
     <div class="table-toolbar">
         <span class="selection-chip" aria-live="polite"><b data-count>0</b> انتخاب‌شده</span>
         <button class="btn btn-sm btn-primary" data-selected disabled>نمایش فاکتورها</button>
         <button class="btn btn-sm btn-light" formaction="<?= $e($url(['view' => 'pdf'])) ?>" data-selected disabled>دانلود PDF</button>
+        <button type="button" class="btn btn-sm btn-light" data-workbook-open aria-haspopup="dialog">دانلود اکسل</button>
         <button class="btn btn-sm btn-outline-success" formaction="<?= $e($url(['view' => 'mark'])) ?>" data-selected disabled>علامت چاپ شده</button>
         <button class="btn btn-sm btn-outline-danger" formaction="<?= $e($url(['view' => 'unmark'])) ?>" data-selected disabled>حذف علامت چاپ</button>
         <button type="button" class="btn btn-sm btn-link" data-clear data-selected disabled>لغو انتخاب</button>

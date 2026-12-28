@@ -11,6 +11,8 @@ use WC_Order_Item_Product;
 
 final class WooRepository
 {
+    private array $variations = [];
+
     public function __construct(private readonly string $channel = '')
     {
     }
@@ -147,10 +149,42 @@ final class WooRepository
             $key = html_entity_decode(wp_strip_all_tags($entry->display_key), ENT_QUOTES, 'UTF-8');
             $value = html_entity_decode(wp_strip_all_tags($entry->display_value), ENT_QUOTES, 'UTF-8');
             if ($key !== '' && $value !== '') {
-                $attributes[] = "$key: $value";
+                $attributes[$key] = $value;
             }
         }
 
-        return implode('، ', $attributes);
+        $variationId = $item->get_variation_id('edit');
+        $variation = $variationId ? ($this->variations[$variationId] ??= wc_get_product($variationId)) : false;
+        $values = $variation instanceof \WC_Product_Variation ? $variation->get_variation_attributes(false) : [];
+        foreach ($item->get_meta_data() as $meta) {
+            $data = $meta->get_data();
+            $key = preg_replace('/^attribute_/', '', (string) $data['key']);
+            if (is_scalar($data['value']) && (isset($values[$key]) || str_starts_with($key, 'pa_')
+                || in_array($key, ['color', 'colour', 'size', 'رنگ', 'سایز', 'اندازه'], true))) {
+                $values[$key] = (string) $data['value'];
+            }
+        }
+        foreach ($values as $key => $value) {
+            if ($value === '') {
+                continue;
+            }
+            $label = wc_attribute_label($key, $variation ?: null);
+            if (isset($attributes[$label])) {
+                continue;
+            }
+            if (taxonomy_exists($key)) {
+                $term = get_term_by('slug', $value, $key);
+                if ($term instanceof \WP_Term) {
+                    $value = $term->name;
+                }
+            }
+            $attributes[$label] = rawurldecode($value);
+        }
+
+        $parts = [];
+        foreach ($attributes as $label => $value) {
+            $parts[] = "$label: $value";
+        }
+        return implode('، ', $parts);
     }
 }

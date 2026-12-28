@@ -91,13 +91,17 @@ final readonly class Admin
             $csrf = wp_create_nonce(self::NONCE);
             $data = compact('zone', 'csrf');
             if ($route === 'orders') {
-                $data['hasWorkbook'] = !$seller && WorkbookUpdate::available();
+                $data['savedWorkbook'] = $seller ? null : WorkbookUpdate::savedInfo();
                 echo $view->render('orders', ['title' => $seller ? 'سفارش‌های من' : 'سفارش‌ها'] + $this->orderList($woo, $store, $zone, $seller) + $data);
             } elseif ($route === 'xlsx') {
                 if (!class_exists(\ZipArchive::class) || !class_exists(\DOMDocument::class)) {
                     wp_die('برای خروجی اکسل، افزونه‌های PHP با نام Zip و DOM لازم هستند.', '', ['response' => 503]);
                 }
-                $file = WorkbookUpdate::download(self::field($_POST, 'source'), $_FILES['workbook'] ?? [], $woo, $zone);
+                $source = self::field($_POST, 'source');
+                $file = WorkbookUpdate::download($source, $_FILES['workbook'] ?? [], $woo, $zone);
+                if ($source !== 'saved') {
+                    header('X-WooPanel-Saved-At: ' . Text::date(WorkbookUpdate::savedInfo(), $zone));
+                }
                 $this->download($file, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'orders', 'xlsx');
             } else {
                 $this->invoices($route, $method === 'POST', $woo, $store, $view, $data);

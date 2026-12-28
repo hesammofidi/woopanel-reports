@@ -97,7 +97,7 @@ final class OrderWorkbook
                 self::join($recipient['city'] ?? '', $recipient['address_1'] ?? '', $recipient['address_2'] ?? ''),
                 $order['email'], $order['phone'], $recipient['postcode'] ?? '', $order['note'],
                 (float) wc_format_decimal((float) $order['total'] - $shipping, wc_get_price_decimals()) / 1000,
-                $shipping > 0 && $order['paid'], Text::date($order['date_utc'], $zone, false), $number, '', '', '',
+                (int) ($shipping > 0 && $order['paid']), Text::date($order['date_utc'], $zone, false), $number, '', '', '',
             ];
             foreach ($items as $item) {
                 $cells[2] = $item;
@@ -120,7 +120,6 @@ final class OrderWorkbook
             $ref = chr(65 + $index) . $number;
             $row .= '<c r="' . $ref . '" s="' . $styles[$index] . '"';
             $row .= match (true) {
-                is_bool($value) => ' t="b"><v>' . (int) $value . '</v></c>',
                 is_int($value), is_float($value) => '><v>' . $value . '</v></c>',
                 default => ' t="inlineStr"><is><t xml:space="preserve">'
                     . htmlspecialchars($value, ENT_XML1 | ENT_SUBSTITUTE | ENT_DISALLOWED, 'UTF-8') . '</t></is></c>',

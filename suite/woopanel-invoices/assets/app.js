@@ -2,6 +2,10 @@
 
 const workbook = document.querySelector('[data-workbook]');
 if (workbook) {
+    const dialog = workbook.closest('dialog');
+    document.querySelector('[data-workbook-open]').addEventListener('click', () => dialog.showModal());
+    dialog.querySelector('[data-workbook-close]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
     const field = workbook.querySelector('[data-workbook-file]');
     const file = workbook.elements.workbook;
     const options = workbook.querySelector('[data-workbook-options]');
@@ -33,6 +37,9 @@ if (workbook) {
             link.click();
             setTimeout(() => URL.revokeObjectURL(link.href), 30000);
             options.hidden = false;
+            dialog.querySelector('[data-workbook-empty]').hidden = true;
+            dialog.querySelector('[data-workbook-saved]').hidden = false;
+            dialog.querySelector('[data-workbook-time]').textContent = response.headers.get('X-WooPanel-Saved-At') || '—';
             const latest = options.querySelector('[value="latest"]');
             latest.disabled = false;
             latest.checked = true;
